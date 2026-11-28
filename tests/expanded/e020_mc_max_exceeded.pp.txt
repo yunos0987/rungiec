@@ -1,1 +1,1 @@
-tests/e020_mc_max_exceeded.iec:17.0: error: PP91: 'RUNGIEC BEGIN_MC nesting exceeds 2'
+tests/e020_mc_max_exceeded.iec:17.0: error: PP91: 'Rungiec BEGIN_MC nesting exceeds 2'

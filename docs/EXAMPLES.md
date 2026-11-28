@@ -1,6 +1,6 @@
-# RUNGIEC の例と例題
+# Rungiec の例と例題
 
-RUNGIEC で書いたラダーが何に展開されて、どう動くかの例と、`examples/` の例題の一覧と各例題のラダー、XML（ST モードと LD モード）への変換をまとめる。
+Rungiec で書いたラダーが何に展開されて、どう動くかの例と、`examples/` の例題の一覧と各例題のラダー、XML（ST モードと LD モード）への変換をまとめる。
 
 この文書に出てくるツール（jiepp: プリプロセッサ、jiecc: IEC 61131-10 XML への変換と `jiecc --run` での ST の実行、jiecunit: 単体テストの枠組み）は [README の「目的」](../README.md#目的)で説明する。
 
@@ -114,7 +114,7 @@ end_function_block
 tools\jiecc.exe examples/on_delay_timer.iec -I . -t omron -o on_delay_timer.omron.xml
 ```
 
-XML には FB が `<FunctionBlock name="on_delay_timer">` として入る。ランナーは 12 本の例題を 4 ターゲットで変換し、終了コード 0、error / warning の行が無いこと、XML に `<FunctionBlock name="<名前>">` があることを確認する。`JMP()` / `LABEL()` を使う例題（`jump_over_rungs`）は `-t codesys` でだけ XML になり、XML の ST のジャンプが `jmp <ラベル>;` であることも確認する。`-t omron` / `-t keyence` / `-t mitsubishi` では、変換が PP91 `RUNGIEC JMP to <ラベル> is not supported for the jiecc targets omron, keyence and mitsubishi`（`LABEL` も同じ形）だけで失敗し、XML を作らないことを確認する（各社のツールが展開後のジャンプを受け付けるかを確認していないため。`docs/DESIGN.md` の V23）。ベンダーのツールへの実際の取り込みは確認していない。
+XML には FB が `<FunctionBlock name="on_delay_timer">` として入る。ランナーは 12 本の例題を 4 ターゲットで変換し、終了コード 0、error / warning の行が無いこと、XML に `<FunctionBlock name="<名前>">` があることを確認する。`JMP()` / `LABEL()` を使う例題（`jump_over_rungs`）は `-t codesys` でだけ XML になり、XML の ST のジャンプが `jmp <ラベル>;` であることも確認する。`-t omron` / `-t keyence` / `-t mitsubishi` では、変換が PP91 `Rungiec JMP to <ラベル> is not supported for the jiecc targets omron, keyence and mitsubishi`（`LABEL` も同じ形）だけで失敗し、XML を作らないことを確認する（各社のツールが展開後のジャンプを受け付けるかを確認していないため。`docs/DESIGN.md` の V23）。ベンダーのツールへの実際の取り込みは確認していない。
 
 LD モード（ラダー図のまま IEC 61131-10 の LD XML にする。[GUIDE の「LD モード」](GUIDE.md#ld-モード)）で変換するには、`-D RUNGIEC_LD -P -nC` を追加する（LD モードでは `JMP()` / `LABEL()` を使う例題も 4 ターゲットで XML になる）:
 

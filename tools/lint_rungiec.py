@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Lint for the RUNGIEC library, its tests and its examples (rules LN0..LN25, see docs/DESIGN.md "lint の規則").
+"""Lint for the Rungiec library, its tests and its examples (rules LN0..LN25, see docs/DESIGN.md "lint の規則").
 
 Usage:
     python tools/lint_rungiec.py              lint the repository
@@ -534,7 +534,7 @@ def logic_issue(cond):
 
 
 def lint_conditions(src, defines, add):
-    """LN8: preprocessor conditions use && / || / !, messages start with 'RUNGIEC ', no {#ignore}."""
+    """LN8: preprocessor conditions use && / || / !, messages start with 'Rungiec ', no {#ignore}."""
     for line, name, _, body, _ in defines:
         for match in re.finditer(r"\b__assert\s*\(", body):
             close = match_paren(body, match.end() - 1)
@@ -546,8 +546,8 @@ def lint_conditions(src, defines, add):
             issue = logic_issue(cond)
             if issue:
                 add("LN8", line, "__assert condition in %s %s" % (name, issue))
-            if not message.startswith("RUNGIEC "):
-                add("LN8", line, "__assert message in %s does not start with 'RUNGIEC '" % name)
+            if not message.startswith("Rungiec "):
+                add("LN8", line, "__assert message in %s does not start with 'Rungiec '" % name)
     for start, end in src.directives:
         raw = src.text[start:end if end else len(src.text)]
         head = re.match(r"\{#\s*(\w+)\s*(.*?)\}?\Z", raw, re.DOTALL)
@@ -558,8 +558,8 @@ def lint_conditions(src, defines, add):
             issue = logic_issue(rest)
             if issue:
                 add("LN8", src.line(start), "{#%s} %s" % (kind, issue))
-        elif kind == "error" and not rest.startswith("RUNGIEC "):
-            add("LN8", src.line(start), "{#error} message does not start with 'RUNGIEC '")
+        elif kind == "error" and not rest.startswith("Rungiec "):
+            add("LN8", src.line(start), "{#error} message does not start with 'Rungiec '")
         elif kind == "ignore":
             add("LN8", src.line(start), "a library file must not use {#ignore} (it silences the checks of the user's "
                                         "file)")
@@ -1039,7 +1039,7 @@ def lint_jumps(src, calls, blocks, add):
             add("LN22", line, "the label of %s(...) must be one name: %s" % (call.name, " ".join(name.split())[:40]))
             continue
         if RUNGIEC_WORD_RE.match(name) or name.lower().startswith("rungiec_"):
-            add("LN22", line, "label %s starts with Rungiec (reserved for RUNGIEC)" % name)
+            add("LN22", line, "label %s starts with Rungiec (reserved for Rungiec)" % name)
         block = block_of(blocks, call.start)
         key = (block, name.lower())
         first = spellings.setdefault(key, (name, line))
@@ -1304,7 +1304,7 @@ SELFTEST_CASES = [
     ("LN2 operand used twice", "lib", "rungiec.iec", "{#define CONTACT(x) RungiecTmp := (x); RungiecVal := (x)}\n", "LN2",
      True, "used 2 times"),
     ("LN2 quiet: n of _RUNGIEC_*_I, a second use in __assert", "lib", "rungiec.iec",
-     "{#define _RUNGIEC_RISE_I(x, n) __assert(x = x, RUNGIEC m) RungiecTmp := (x); RungiecVal := RungiecEn and RungiecTmp "
+     "{#define _RUNGIEC_RISE_I(x, n) __assert(x = x, Rungiec m) RungiecTmp := (x); RungiecVal := RungiecEn and RungiecTmp "
      "and not RungiecPrev[n]; RungiecPrev[n] := RungiecTmp}\n", "LN2", False, ""),
     ("LN2 label used twice in the ST", "lib", "rungiec.iec",
      "{#define _RUNGIEC_LABEL_I(label, lc) label: RungiecVal := label}\n", "LN2", True, "label of _RUNGIEC_LABEL_I"),
@@ -1368,7 +1368,7 @@ SELFTEST_CASES = [
     ("LN5 quiet: per-label counters passed as parameters", "lib", "rungiec.iec",
      "{#define JMP(label) _RUNGIEC_JMP_I(label, _RUNGIEC_CAT_X(rungiec_label_, label), "
      "_RUNGIEC_CAT_X(rungiec_jump_, label))}\n"
-     "{#define _RUNGIEC_JMP_I(label, lc, jc) __assert(__counter_peek(lc) < __counter_peek(rungiec_pou), RUNGIEC m) "
+     "{#define _RUNGIEC_JMP_I(label, lc, jc) __assert(__counter_peek(lc) < __counter_peek(rungiec_pou), Rungiec m) "
      "__counter_set(jc, __counter_peek(rungiec_seg))}\n", "LN5", False, ""),
     ("LN5 declaration differs from the 13 names", "libset", "rungiec_st.iec",
      libset(st=GOOD_ST.replace(" RungiecI: dint;", "")), "LN5", True, "RungiecI is not declared"),
@@ -1390,7 +1390,7 @@ SELFTEST_CASES = [
      "{#define _RUNGIEC_S(a) RungiecEn := RungiecAcc; _RUNGIEC_CHILD(a); RungiecAcc := RungiecAcc and RungiecVal;}\n",
      "LN6", True, "must be exactly"),
     ("LN6 quiet: checks first, a wrapper, a statement macro", "lib", "rungiec.iec",
-     "{#define ST_EXEC(...) __assert(__VA_ARGC__ >= 1, RUNGIEC m) RungiecTmp := RungiecEn; if RungiecTmp then "
+     "{#define ST_EXEC(...) __assert(__VA_ARGC__ >= 1, Rungiec m) RungiecTmp := RungiecEn; if RungiecTmp then "
      "__nosplit(__VA_ARGS__); end_if; RungiecVal := RungiecTmp}\n"
      "{#define RISE_COIL(x) _RUNGIEC_RISE_COIL_I(x, __counter(rungiec_edge))}\n"
      "{#define END_NET() RungiecEn := RungiecRail;}\n", "LN6", False, ""),
@@ -1434,17 +1434,17 @@ SELFTEST_CASES = [
     ("LN8 bare or in {#if}", "lib", "rungiec.iec", "{#if RUNGIEC_NEST_MAX < 1 or RUNGIEC_NEST_MAX > 9}\n{#endif}\n", "LN8",
      True, "bare 'or'"),
     ("LN8 bare and in __assert", "lib", "rungiec.iec",
-     "{#define _RUNGIEC_X(n) __assert(n >= 1 and n <= 2, RUNGIEC bad n)}\n", "LN8", True, "bare 'and'"),
-    ("LN8 message without RUNGIEC", "lib", "rungiec.iec", "{#define _RUNGIEC_X(n) __assert(n >= 1, bad n)}\n", "LN8",
+     "{#define _RUNGIEC_X(n) __assert(n >= 1 and n <= 2, Rungiec bad n)}\n", "LN8", True, "bare 'and'"),
+    ("LN8 message without Rungiec", "lib", "rungiec.iec", "{#define _RUNGIEC_X(n) __assert(n >= 1, bad n)}\n", "LN8",
      True, "does not start"),
     ("LN8 {#ignore}", "lib", "rungiec.iec", "{#ignore PP91}\n", "LN8", True, "{#ignore}"),
     ("LN8 backslash and in __assert", "lib", "rungiec.iec",
-     "{#define _RUNGIEC_X(n) __assert(n >= 1 \\and\\ n <= 2, RUNGIEC bad n)}\n", "LN8", True, "'\\and\\' (write &&)"),
+     "{#define _RUNGIEC_X(n) __assert(n >= 1 \\and\\ n <= 2, Rungiec bad n)}\n", "LN8", True, "'\\and\\' (write &&)"),
     ("LN8 backslash not in {#if}", "lib", "rungiec.iec", "{#if \\not\\ __has_builtin(__assert)}\n{#endif}\n", "LN8",
      True, "'\\not\\' (write !)"),
-    ("LN8 quiet: C logical operators and RUNGIEC messages", "lib", "rungiec.iec",
-     "{#if !__has_builtin(__assert) || RUNGIEC_NEST_MAX < 1}\n{#error RUNGIEC needs a jiepp}\n{#endif}\n"
-     "{#define _RUNGIEC_X(n) __assert(n >= 1 && n <= 2, RUNGIEC bad n, see the manual)}\n", "LN8", False, ""),
+    ("LN8 quiet: C logical operators and Rungiec messages", "lib", "rungiec.iec",
+     "{#if !__has_builtin(__assert) || RUNGIEC_NEST_MAX < 1}\n{#error Rungiec needs a jiepp}\n{#endif}\n"
+     "{#define _RUNGIEC_X(n) __assert(n >= 1 && n <= 2, Rungiec bad n, see the manual)}\n", "LN8", False, ""),
     ("LN9 upper-case keyword in a test", "test", "tests/t001_a.iec",
      user_pou("RUNG(CONTACT(A), COIL(Y))\nIF A THEN B := TRUE; END_IF;"), "LN9", True, "IF"),
     ("LN9 upper-case keyword in a define body", "lib", "rungiec.iec", "{#define _RUNGIEC_X() a := NOT b}\n", "LN9", True,

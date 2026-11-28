@@ -1,4 +1,4 @@
-(* @expect pp-error PP91: .RUNGIEC RUNG inside BEGIN_NET *)
+(* @expect pp-error PP91: .Rungiec RUNG inside BEGIN_NET *)
 (* @cycles 1 *)
 (* Purpose: RUNG between BEGIN_NET() and END_NET() is a preprocessing error. *)
 {#include 'rungiec.iec'}

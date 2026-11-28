@@ -1,4 +1,4 @@
-(* @expect pp-error PP91: .RUNGIEC needs a jiepp with the built-in assert *)
+(* @expect pp-error PP91: .Rungiec needs a jiepp with the built-in assert *)
 (* @cycles 1 *)
 (* Purpose: With the built-in assert undefined before the include, the feature detection of rungiec.iec stops preprocessing (there is no fallback). *)
 {#undef __assert}

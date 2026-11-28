@@ -1,4 +1,4 @@
-(* @expect pp-error PP91: .RUNGIEC RUNG has 0 elements, allowed 1 to 16 *)
+(* @expect pp-error PP91: .Rungiec RUNG has 0 elements, allowed 1 to 16 *)
 (* @cycles 1 *)
 (* Purpose: RUNG() with no term is a preprocessing error (RUNG checks its own arity). *)
 {#include 'rungiec.iec'}

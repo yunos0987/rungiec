@@ -1,4 +1,4 @@
-"""ASCII-art ladder diagram of a RUNGIEC rung (the diagram rules of AGENTS.md, section "図の書き方").
+"""ASCII-art ladder diagram of a Rungiec rung (the diagram rules of AGENTS.md, section "図の書き方").
 
 The art is written as comment lines right before the RUNG(...) / BEGIN_MC(...) / END_MC() it shows, each line
 '(*  <art>  *)', so that a rung of the XML can be compared with its diagram. rungiec_reader skips these lines

@@ -1,4 +1,4 @@
-(* @expect pp-error PP91: .RUNGIEC JMP to Again goes back across BEGIN_MC or END_MC *)
+(* @expect pp-error PP91: .Rungiec JMP to Again goes back across BEGIN_MC or END_MC *)
 (* @cycles 1 *)
 (* Purpose: A backward JMP() from after an END_MC() to a label inside the MC zone would run the zone without its condition, so JMP() stops it with PP91. *)
 {#include 'rungiec.iec'}

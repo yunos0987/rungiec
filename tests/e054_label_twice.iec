@@ -1,4 +1,4 @@
-(* @expect pp-error PP91: .RUNGIEC LABEL Skip is defined twice in this POU *)
+(* @expect pp-error PP91: .Rungiec LABEL Skip is defined twice in this POU *)
 (* @cycles 1 *)
 (* Purpose: The same label written twice in one POU is PP91 (jiecc would report DUPLICATE_SYMBOL). *)
 {#include 'rungiec.iec'}

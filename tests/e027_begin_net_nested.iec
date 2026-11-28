@@ -1,4 +1,4 @@
-(* @expect pp-error PP91: .RUNGIEC BEGIN_NET inside BEGIN_NET *)
+(* @expect pp-error PP91: .Rungiec BEGIN_NET inside BEGIN_NET *)
 (* @cycles 1 *)
 (* Purpose: BEGIN_NET() inside an open network is a preprocessing error. *)
 {#include 'rungiec.iec'}

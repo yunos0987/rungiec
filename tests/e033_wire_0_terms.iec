@@ -1,4 +1,4 @@
-(* @expect pp-error PP91: .RUNGIEC WIRE has 0 elements *)
+(* @expect pp-error PP91: .Rungiec WIRE has 0 elements *)
 (* @cycles 1 *)
 (* Purpose: WIRE with no element is a preprocessing error (WIRE checks its own arity). *)
 {#include 'rungiec.iec'}

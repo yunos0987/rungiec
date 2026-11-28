@@ -1,7 +1,7 @@
-"""Checks and normalization of operands and ST text for RUNGIEC output.
+"""Checks and normalization of operands and ST text for Rungiec output.
 
 An operand (contact operand, argument value, instance name ...) and the text of an inline ST element are checked
-so that the RUNGIEC text expands with jiepp and passes tools/lint_rungiec.py:
+so that the Rungiec text expands with jiepp and passes tools/lint_rungiec.py:
 
 - keywords (lint_rungiec.KEYWORDS) are lowercased outside strings and comments (LN9),
 - no comment, directive brace, '$', unbalanced bracket or top-level comma in an operand,
@@ -129,12 +129,12 @@ def _top_level_comma(code):
 
 
 def name_issue(word):
-    """Return a detail string if the identifier clashes with RUNGIEC or jiepp names, else None."""
+    """Return a detail string if the identifier clashes with Rungiec or jiepp names, else None."""
     low = word.lower()
     if word in MACRO_NAMES:
-        return "name %s is a RUNGIEC macro" % word
+        return "name %s is a Rungiec macro" % word
     if low.startswith("rungiec") or low.startswith("_rungiec"):
-        return "name %s is reserved by RUNGIEC" % word
+        return "name %s is reserved by Rungiec" % word
     if word.startswith("__") or low.startswith("_jiepp"):
         return "name %s is reserved by jiepp" % word
     return None
@@ -316,7 +316,7 @@ def canon(text):
 
 
 def comment_text(text):
-    """A comment for RUNGIEC output: one line, no comment delimiters, no directive braces."""
+    """A comment for Rungiec output: one line, no comment delimiters, no directive braces."""
     t = re.sub(r"\s+", " ", text or "").strip()
     t = t.replace("(*", "( *").replace("*)", "* )").replace("{", "{ ")
     if t.startswith("@"):

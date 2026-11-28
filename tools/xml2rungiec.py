@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Convert the LD bodies of an IEC 61131-10 XML file (Omron Sysmac Studio export or standard) to RUNGIEC fragments.
+"""Convert the LD bodies of an IEC 61131-10 XML file (Omron Sysmac Studio export or standard) to Rungiec fragments.
 
 usage: python tools/xml2rungiec.py IN.xml --out DIR
 
 Writes DIR/rungiec/NNNN_<pou>_<section>.iec (one per LD body with at least one converted rung) and
 DIR/xml2rungiec.json (counts by status and skip reason, the list of rungs not converted, the index of the
-converted rungs). Rungs that RUNGIEC v1 cannot express are skipped and listed, the others are converted.
+converted rungs). Rungs that Rungiec v1 cannot express are skipped and listed, the others are converted.
 In a fragment, each rung that is not converted leaves '(* @skipped N <reason> *)' at its position (N = the rung
 ordinal of '(* @rung N *)'; "fragment" of its json item names the file, null when the body has no fragment).
 A body with a broken MC structure, a FOR / NEXT / BREAK rung, or a Jump / Return (or an inline ST with a return) that
@@ -146,7 +146,7 @@ def print_summary(report):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="IEC 61131-10 LD XML -> RUNGIEC fragments")
+    parser = argparse.ArgumentParser(description="IEC 61131-10 LD XML -> Rungiec fragments")
     parser.add_argument("input")
     parser.add_argument("--out", required=True)
     args = parser.parse_args(argv)

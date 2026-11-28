@@ -1,4 +1,4 @@
-(* @expect pp-error PP91: .RUNGIEC LD: JMP has an empty label_name *)
+(* @expect pp-error PP91: .Rungiec LD: JMP has an empty label_name *)
 (* @cycles 1 *)
 (* Purpose: In the LD mode JMP() with an empty label would write targetNetworkLabel="" into the XML, so it is PP91. *)
 (* @lint-allow LN22 *)

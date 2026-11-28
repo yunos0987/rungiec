@@ -1,4 +1,4 @@
-(* @expect pp-error PP91: .RUNGIEC RUNG has 5 elements, allowed 1 to 4 *)
+(* @expect pp-error PP91: .Rungiec RUNG has 5 elements, allowed 1 to 4 *)
 (* @cycles 1 *)
 (* Purpose: With RUNGIEC_ARITY_MAX 4, a 5-term RUNG is a preprocessing error. *)
 {#define RUNGIEC_ARITY_MAX 4}

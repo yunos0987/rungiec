@@ -1,4 +1,4 @@
-(* @expect pp-error PP91: .RUNGIEC MC nesting limit 0 must be an integer literal of 1 or more *)
+(* @expect pp-error PP91: .Rungiec MC nesting limit 0 must be an integer literal of 1 or more *)
 (* @cycles 1 *)
 (* Purpose: RUNGIEC_MC_MAX 0 is below 1 and is rejected when rungiec.iec is included. *)
 {#define RUNGIEC_MC_MAX 0}

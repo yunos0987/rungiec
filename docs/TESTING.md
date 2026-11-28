@@ -1,12 +1,12 @@
-# RUNGIEC のテスト
+# Rungiec のテスト
 
-このリポジトリのテストと lint の実行のしかたと、判定の決まりをまとめる。RUNGIEC を使うだけなら読まなくてよい。
+このリポジトリのテストと lint の実行のしかたと、判定の決まりをまとめる。Rungiec を使うだけなら読まなくてよい。
 
 この文書に出てくるツール（jiepp: プリプロセッサ、jiecc: IEC 61131-10 XML への変換と `jiecc --run` での ST の実行、jiecunit: 単体テストの枠組み）は [README の「目的」](../README.md#目的)で説明する。
 
 この文書に出てくる番号と記号:
 
-- `PPnn`（`PP54`、`PP91` など）: jiepp の診断の番号。RUNGIEC の前処理の検査に外れると PP91 になる。
+- `PPnn`（`PP54`、`PP91` など）: jiepp の診断の番号。Rungiec の前処理の検査に外れると PP91 になる。
 - `LNnn`（`LN10` など）: このリポジトリの lint（`tools/lint_rungiec.py`。前処理と jiecc でエラーにならない書き間違いを検査する）の規則の番号。
 - `t001`、`e048`、`f007` などの括弧書き: その動作を確認するテストの名前（`tests/` のファイル。接頭辞は `t` 成功、`e` 前処理エラー、`f` jiecc 段階のエラー、`r` 展開されずに残る、`x` 例題の確認）。
 - `(* @expect ... *)` / `(* @cycles N *)`: テストのファイルの先頭に書く、期待する結果と実行するスキャン数（「テストのやり方」）。
@@ -89,10 +89,10 @@ flowchart TD
 - テストは 219 本（`tests/` の t 115、e 70、f 20、r 2 の 207 本と、例題の確認 x 12 本）。
 - `--only` が無いとき、ランナーは全例題を LD モードでも 4 ターゲットで変換する（`jiecc examples/<名前>.iec -I . -D RUNGIEC_LD -P -nC -t <t> -o <xml>`。ST モードの変換と同じく同時に 2 本まで）。確認すること: (1) 終了コード 0 で error / warning の行が無い、(2) `xml.etree` で読める、(3) 本文が LD だけ（`<BodyContent xsi:type="LD">` が 1 個。keyence は jiecc が END / ENDH のラングの本文を追加するので 2 個で、比べるのは最初の 1 個）で、`<FunctionBlock name="<名前>">` があり、作業変数の ST（`RungiecAcc`）が無い、(4) 最初の LD の本文が期待値ファイル `tests/expanded/<名前>.ld.xml`（omron の XML。Git で追跡する）の本文と同じで、ほかの 3 ターゲットの本文も omron と同じ（`ContentHeader` の `creationDateTime` は比べない）、(5) IEC 61131-10 の XSD があり lxml が入っていれば XSD に合う（XSD は環境変数 `RUNGIEC_IEC10_XSD` のパス、無ければ `tools/IEC61131_10_Ed1_0.xsd`。`ST_EXEC` を使う例題は `smcext:InlineST` が XSD に無いので外し、`XSD SKIP` の行を出す。検査しないときは `XSD NOT RUN (...)` の行を出し、合否に数えない）、(6) `tools/xml2rungiec.py` で omron の XML を断片に戻し、断片と例題を ST モードで展開した、`BEGIN_RUNGIEC()` の初期化文の後から POU の終わりまでが、コメントを除き空白をまとめて同じ。xml2rungiec が全部を断片にできない例題は、理由を付けて `tools/run_tests.py` の `LD_ROUNDTRIP_SKIP` に並べる（並べた例題が全部を断片にできたとき、並べていない例題ができなかったときは失敗）。結果は `LD XML: 48 of 48 ...` と `LD ROUNDTRIP: ...` の行に出る（失敗は failed に数える）。
 - ランナーは期待値ファイル `tests/expanded/<名前>.ld.xml` を書き換えない。本文が違うとき・ファイルが無いときは、omron の XML を `tests/expanded/<名前>.ld.xml.new`（Git で追跡しない）に書いて失敗にする。中身を確認してから `<名前>.ld.xml` に置き換える。一致すると `.new` を消す。
-- jiepp に LD モードの組み込み（`__xmlattr` など）が無いと、LD モードの変換は `rungiec.iec` のエラー `RUNGIEC LD mode needs a jiepp with the XML and argument built-ins ...` で全部失敗する。
+- jiepp に LD モードの組み込み（`__xmlattr` など）が無いと、LD モードの変換は `rungiec.iec` のエラー `Rungiec LD mode needs a jiepp with the XML and argument built-ins ...` で全部失敗する。
 - GitHub Actions の CI（`.github/workflows/ci.yml`）は Linux と Windows で、ホームページから最新の jiecc / jiepp を取得し、版の表示が `Jiecc 9.` と `jiepp 1.` で始まること（このリポジトリが確認しているメジャー版）を確認してから、`python tools/gen_arity_table.py --check`、`python -m unittest discover -s tools/ld_xml -p "test_*.py"`（LD XML 変換器の単体テスト。lxml は入れないので XSD の検査は飛ぶ）、`python tools/run_tests.py --lint-selftest`、`python tools/run_tests.py`（lint を含む）を実行する。main への push と pull request のほか、ツールはこのリポジトリと別に更新されるので毎週も実行する。
 - テスト名の接頭辞が期待を表す: `tNNN` 成功、`eNNN` 前処理エラー、`rNNN` 展開されずに残る、`fNNN` jiecc 段階のエラー（コンパイルまたは実行）。
-- `eNNN` の期待（`(* @expect pp-error ... *)` のパターン）は、jiepp の診断行（`error: PPnn` / `warning: PPnn` を含む行）だけに照合する。PP91 は `(* @expect pp-error PP91: .RUNGIEC ... *)` と書き、アポストロフィと括弧は `.` で表す。
+- `eNNN` の期待（`(* @expect pp-error ... *)` のパターン）は、jiepp の診断行（`error: PPnn` / `warning: PPnn` を含む行）だけに照合する。PP91 は `(* @expect pp-error PP91: .Rungiec ... *)` と書き、アポストロフィと括弧は `.` で表す。
 - 各テストの先頭に `(* @expect ... *)` と `(* @cycles N *)` を書く。判定は jiecc の出力文字列で行う。e / f / r では `jiecc --run` の終了コードは合否を表さない。t / x は jiecunit v8.0.0 が結果を終了コードに反映するので、出力の判定に加えて終了コード 0 も要求する。
 - `tNNN` と例題の確認 `x_*` は jiecunit のテスト（`tests/support/t_jiecunit.iec` を include し、`TEST_M(<ファイル名の語幹>)` の中で `EXPECT_*` を使う。形は [AGENTS.md の「テストを追加するとき」](../AGENTS.md#テストを追加するとき)）。`@cycles N` はテストの本体を実行するスキャン数（必須で 1 以上）で、ランナーは `--max-cycles N+2` で実行し、jiecunit の `[     OK ] <名前>`・`[========] 1 tests ran.`・`[ PASSED ] 1 tests.` があり `[ FAILED ]` が無ければ成功とする。失敗した確認は `Expected` / `Actual` と `<名前>:<行>@<サイクル> <確認の名前>` の行で示される。実行の前に、確認が 1 個以上あること、`program __main__` が残っていないことなども検査する。`eNNN` / `fNNN` / `rNNN` は jiecunit を使わない。
 - jiecc の出力に `ir-audit: [ERROR]` があれば、成功を期待するテストは失敗になる。意図して期待するテストは `(* @expect run-error ir-audit: .ERROR. *)` と書く（今は該当するテストは無い）。
@@ -121,7 +121,7 @@ flowchart TD
   XML --> C13["1 から 3: 終了コード、XML として読める、本文が LD だけ"]
   XML -->|"omron の本文"| C4["4: tests/expanded/名前.ld.xml と比べる"]
   XML -.->|"XSD と lxml があるとき"| C5["5: XSD に合う"]
-  XML -->|"omron の XML を tools/xml2rungiec.py で"| FR["RUNGIEC の断片"]
+  XML -->|"omron の XML を tools/xml2rungiec.py で"| FR["Rungiec の断片"]
   FR -->|"POU に包んで jiepp で ST に展開"| ST1["断片の ST"]
   EX -->|"jiepp で ST に展開"| ST2["例題の ST"]
   ST1 --> C6["6: 2 つの ST を比べる（往復）"]
@@ -135,7 +135,7 @@ flowchart TD
 3. 本文が LD だけ。`<BodyContent xsi:type="LD">` が 1 個（keyence は 2 個。jiecc が END と ENDH のラングを入れた本文を追加するので、比べるのは最初の 1 個。`tools/run_tests.py` の `LD_BODY_COUNTS`）、`<FunctionBlock name="<名前>">` があり、ST モードの作業変数（`RungiecAcc`）が無い。
 4. omron の最初の LD の本文が、期待値ファイル `tests/expanded/<名前>.ld.xml` の本文と同じ（`xml.etree` が書き出した `<BodyContent>` の文字列どうしで比べる。`ContentHeader` の `creationDateTime` は比べない）。ほかの 3 ターゲットの本文も omron と同じ。
 5. IEC 61131-10 の XSD があり、lxml が入っていれば、XSD に合う。XSD は環境変数 `RUNGIEC_IEC10_XSD` のパスで、無ければ `tools/IEC61131_10_Ed1_0.xsd`（入手は [README の「ツールの入手」](../README.md#ツールの入手)）。`ST_EXEC` を使う例題（ソースのコメントを除いた `ST_EXEC(` で見分ける。今は `parts_counter`）は、`smcext:InlineST` が XSD に無いので外し、`XSD SKIP examples/<名前>.iec: ...` の行を出す。どちらかが無ければ `XSD NOT RUN (...)` の行を 1 行出し、合否に数えない。
-6. 往復: `tools/xml2rungiec.py` で omron の XML を RUNGIEC の断片に戻し、`tools/ld_xml_roundtrip.py` の `wrap()` で POU に包む。断片と例題を jiepp（`-P -nC -Werror=undef`、t / x と同じ定義済みの macro の `-include`）で ST モードに展開し、`BEGIN_RUNGIEC()` の初期化文（7 つの代入の並び。ちょうど 1 つ）の後から最初の `end_function_block` / `end_program` / `end_function` までを、コメントを除き空白をまとめて比べる。切り出しが作業変数 `RungiecAcc` を含まなければ失敗にする（両方が空で一致するのを防ぐ）。
+6. 往復: `tools/xml2rungiec.py` で omron の XML を Rungiec の断片に戻し、`tools/ld_xml_roundtrip.py` の `wrap()` で POU に包む。断片と例題を jiepp（`-P -nC -Werror=undef`、t / x と同じ定義済みの macro の `-include`）で ST モードに展開し、`BEGIN_RUNGIEC()` の初期化文（7 つの代入の並び。ちょうど 1 つ）の後から最初の `end_function_block` / `end_program` / `end_function` までを、コメントを除き空白をまとめて比べる。切り出しが作業変数 `RungiecAcc` を含まなければ失敗にする（両方が空で一致するのを防ぐ）。
 
 結果の行（失敗は `FAIL examples/<名前>.iec -t <ターゲット> (LD): ...` / `FAIL examples/<名前>.iec (LD ROUNDTRIP): ...` の行に出て、failed に数える）:
 
@@ -155,7 +155,7 @@ LD ROUNDTRIP: 9 of 9 examples passed, 3 in LD_ROUNDTRIP_SKIP
 | `conditional_return` | xml2rungiec が `Return` を変換せず、本文を丸ごと飛ばす |
 | `parts_counter` | xml2rungiec が `ST_EXEC` の `InlineST` を、両側が同じネットワークの要素と読んで飛ばす |
 
-- LD モードの `e` テスト（`e060`〜`e068`、`e073`）は、`{#include 'rungiec.iec'}` の前に `{#define RUNGIEC_LD 1}` を書く（`e059` の `{#define _OMRON true}` と同じ形）。本体を直接 include する誤りを試す `e069`（`rungiec_st.iec`）と `e070`（`{#define RUNGIEC_LD 1}` の後の `rungiec_ld.iec`）は、`rungiec.iec` の代わりに本体を include する。PP91 のメッセージの中の設定の名前は値に置き換わる（`RUNGIEC LD: nesting exceeds 16`）ので、`(* @expect pp-error ... *)` のパターンも値で書く。t / x のテストは ST モードだけで実行する。
+- LD モードの `e` テスト（`e060`〜`e068`、`e073`）は、`{#include 'rungiec.iec'}` の前に `{#define RUNGIEC_LD 1}` を書く（`e059` の `{#define _OMRON true}` と同じ形）。本体を直接 include する誤りを試す `e069`（`rungiec_st.iec`）と `e070`（`{#define RUNGIEC_LD 1}` の後の `rungiec_ld.iec`）は、`rungiec.iec` の代わりに本体を include する。PP91 のメッセージの中の設定の名前は値に置き換わる（`Rungiec LD: nesting exceeds 16`）ので、`(* @expect pp-error ... *)` のパターンも値で書く。t / x のテストは ST モードだけで実行する。
 - LD モードには、`__xmlattr` などのビルトインのある jiepp（jiepp 1.4.0。Jiecc 9.4.0 の配布アーカイブの jiepp も同じ）が必要である。それより古い版では、ST モードのテストも LD モードの変換も全部失敗する（`rungiec.iec` の条件式の `&&` / `||` / `!` が PP51 になる）。そのためランナーは起動時に `jiepp --version` と `jiecc --version` の 1 行目を読み、jiepp 1.4.0 / Jiecc 9.4.0 より古いか版が読めなければ、テストを始めずにエラーを出して終了コード 2 で終わる（`--lint-only` / `--lint-selftest` はツールを使わないので確かめない）。
 
 ## ツールの置き場所
@@ -165,13 +165,13 @@ jiepp と jiecc の入手と版は [README の「必要なツール」](../READM
 - テストランナーは既定で `tools/jiepp` / `tools/jiecc` を探し、無ければ `.exe` を付けた名前を使う。PATH 上の `jiepp` は古い版のことがあるので使わない。
 - 別の場所のバイナリを使うときは `--jiepp` / `--jiecc` か、環境変数 `RUNGIEC_JIEPP` / `RUNGIEC_JIECC` で指定する。
 - XSD の検査に使う IEC 61131-10 の XSD は `tools/IEC61131_10_Ed1_0.xsd` に置く（任意。Git では追跡しない。入手は [README の「ツールの入手」](../README.md#ツールの入手)）。別の場所の XSD は環境変数 `RUNGIEC_IEC10_XSD` で指定する（こちらが優先）。
-- テストランナーは jiepp に `-Werror=undef` を付ける（`{#if}` と `__assert` の条件の中の未定義の名前が前処理エラー PP54 になる。設定パラメータに名前を書いた誤りがこれでエラーになる）。`WIRE` の節点番号に変数や式を書いた誤りは、`-Werror=undef` が無くても RUNGIEC の検査（PP91）でエラーになる。
-- RUNGIEC は jiepp のビルトイン `__assert` と名前付きカウンタ（`__counter` / `__counter_peek` / `__counter_set`）と、カンマを引数の区切りにしない `__nosplit`（`ST_EXEC` が使う）を使う。`rungiec.iec` は `__has_builtin` でこれらを確認し、`__has_builtin` や `__nosplit` の無い jiepp や、`-D __assert=` / `-U __assert` / `{#define __assert}` などでビルトインを無効にした jiepp では、PP91 `RUNGIEC needs a jiepp with the built-in assert, named counters and comma protection, ...` になる（代わりの動作は無い）。LD モードでは、入口 `rungiec.iec` が LD モードの本体 `rungiec_ld.iec` を include する前に、さらに `__xmlattr` / `__xmltext` / `__arg_lhs` / `__arg_rhs` / `__arg_dir` を確認し、無ければ PP91 `RUNGIEC LD mode needs a jiepp with the XML and argument built-ins; ...` になる（上の「LD モードの変換の検査」）。
+- テストランナーは jiepp に `-Werror=undef` を付ける（`{#if}` と `__assert` の条件の中の未定義の名前が前処理エラー PP54 になる。設定パラメータに名前を書いた誤りがこれでエラーになる）。`WIRE` の節点番号に変数や式を書いた誤りは、`-Werror=undef` が無くても Rungiec の検査（PP91）でエラーになる。
+- Rungiec は jiepp のビルトイン `__assert` と名前付きカウンタ（`__counter` / `__counter_peek` / `__counter_set`）と、カンマを引数の区切りにしない `__nosplit`（`ST_EXEC` が使う）を使う。`rungiec.iec` は `__has_builtin` でこれらを確認し、`__has_builtin` や `__nosplit` の無い jiepp や、`-D __assert=` / `-U __assert` / `{#define __assert}` などでビルトインを無効にした jiepp では、PP91 `Rungiec needs a jiepp with the built-in assert, named counters and comma protection, ...` になる（代わりの動作は無い）。LD モードでは、入口 `rungiec.iec` が LD モードの本体 `rungiec_ld.iec` を include する前に、さらに `__xmlattr` / `__xmltext` / `__arg_lhs` / `__arg_rhs` / `__arg_dir` を確認し、無ければ PP91 `Rungiec LD mode needs a jiepp with the XML and argument built-ins; ...` になる（上の「LD モードの変換の検査」）。
 - `tools/*.py` は Python 3.7 以上と、その標準ライブラリだけを前提にする。例外は lxml（任意）で、`tools/ld_xml` の XSD 検査にだけ使い、入っていなければその検査を飛ばす（構文は 3.4 の範囲で、`subprocess.run` は 3.5 から。3.7 は `dict` が挿入順を保つと決まった版）。実行して確認した版は 3.10 と 3.12〜3.15。
 
 ## LD XML 変換器のテスト
 
-`tools/xml2rungiec.py` と `tools/rungiec2xml.py`（`tools/ld_xml/` が本体）は、IEC 61131-10 の LD XML（Omron の Sysmac Studio（https://www.ia.omron.com/sysmac/ ）の書き出しを含む）と RUNGIEC の断片を相互に変換する。変換器は jiepp も jiecc も使わない。下の単体テストは `run_tests.py` では実行しない（`run_tests.py` は、例題の LD XML の往復の検査に `xml2rungiec.py` を使う。上の「LD モードの変換の検査」）。
+`tools/xml2rungiec.py` と `tools/rungiec2xml.py`（`tools/ld_xml/` が本体）は、IEC 61131-10 の LD XML（Omron の Sysmac Studio（https://www.ia.omron.com/sysmac/ ）の書き出しを含む）と Rungiec の断片を相互に変換する。変換器は jiepp も jiecc も使わない。下の単体テストは `run_tests.py` では実行しない（`run_tests.py` は、例題の LD XML の往復の検査に `xml2rungiec.py` を使う。上の「LD モードの変換の検査」）。
 
 単体テストはリポジトリルートで実行する。小さな手組みのラングで、読み書き、アスキーアート、往復の一致を確認する。
 
@@ -188,6 +188,6 @@ python -m unittest discover -s tools/ld_xml -p "test_*.py"
 python tools/ld_xml_roundtrip.py IN.xml --out DIR --xsd tools/IEC61131_10_Ed1_0.xsd --jiepp tools/jiepp.exe
 ```
 
-- XML を RUNGIEC の断片にして標準の XML に戻し、次を確認する: 戻した XML が XSD に合い、IEC の名前空間の外の要素や `AddData` が無いこと、断片にしたラングを戻して読み直した形が元と同じこと、元の XML のラング数と変換の数が合うこと、`(* @skipped N 理由 *)` のコメントが変換しなかったラングと合うこと。`--jiepp` を付けると、断片を jiepp で展開して診断・`{#` の残り・`_RUNGIEC_` の残りが無く、lint の指摘も無いことを確認する。
+- XML を Rungiec の断片にして標準の XML に戻し、次を確認する: 戻した XML が XSD に合い、IEC の名前空間の外の要素や `AddData` が無いこと、断片にしたラングを戻して読み直した形が元と同じこと、元の XML のラング数と変換の数が合うこと、`(* @skipped N 理由 *)` のコメントが変換しなかったラングと合うこと。`--jiepp` を付けると、断片を jiepp で展開して診断・`{#` の残り・`_RUNGIEC_` の残りが無く、lint の指摘も無いことを確認する。
 - 終了コード 0 はすべて成功、1 は失敗、2 は入力が読めない、3 は他は成功だが lxml が無い・`--jiepp` が無いなどで検査の一部を実行していない。結果は `DIR/roundtrip.json`。`ST_EXEC` を含むラングには標準の XML の形が無いので戻せず、`reverse_skips_0` が失敗として残る。
 - Omron の Jump は `JMP()` に、Label は `LABEL()` に変換する。この断片は `jiecc -t omron` / `-t keyence` / `-t mitsubishi` では前処理エラー PP91 になる（`-t codesys` では通る）。変換器が標準の XML を書き出すのは `rungiec2xml.py` で、jiecc を使わない。

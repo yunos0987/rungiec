@@ -1,4 +1,4 @@
-(* @expect pp-error PP91: .RUNGIEC WIRE from node 1 . K is not an integer literal from 0 to 64 *)
+(* @expect pp-error PP91: .Rungiec WIRE from node 1 . K is not an integer literal from 0 to 64 *)
 (* @cycles 1 *)
 (* Purpose: An expression with a variable as a WIRE node number is rejected by the integer-literal check itself (PP91), not only by the -Werror=undef of the runner: without that option the variable is 0 and 1 + K would pass the range checks. *)
 {#include 'rungiec.iec'}

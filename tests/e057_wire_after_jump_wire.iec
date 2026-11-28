@@ -1,4 +1,4 @@
-(* @expect pp-error PP91: .RUNGIEC WIRE after a WIRE that jumps or returns, write that WIRE last before END_NET *)
+(* @expect pp-error PP91: .Rungiec WIRE after a WIRE that jumps or returns, write that WIRE last before END_NET *)
 (* @cycles 1 *)
 (* Purpose: A WIRE after the WIRE with JMP() in the same network would not run on a scan that jumps, so the later WIRE is PP91. The WIRE with JMP() itself passes its checks. *)
 (* @lint-allow LN13 *)

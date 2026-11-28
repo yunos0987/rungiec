@@ -1,4 +1,4 @@
-(* @expect pp-error PP91: .RUNGIEC END_MC and END_RUNGIEC are missing before the next BEGIN_RUNGIEC *)
+(* @expect pp-error PP91: .Rungiec END_MC and END_RUNGIEC are missing before the next BEGIN_RUNGIEC *)
 (* @cycles 1 *)
 (* Purpose: A function block that leaves a BEGIN_MC open and also omits END_RUNGIEC() is caught by BEGIN_RUNGIEC() of the next POU. *)
 (* @lint-allow LN16 *)

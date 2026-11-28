@@ -1,4 +1,4 @@
-(* @expect pp-error PP91: .RUNGIEC LABEL inside BEGIN_NET and END_NET *)
+(* @expect pp-error PP91: .Rungiec LABEL inside BEGIN_NET and END_NET *)
 (* @cycles 1 *)
 (* Purpose: A label between BEGIN_NET() and END_NET() would let a jump enter the network with stale nodes, so LABEL() is PP91 there. *)
 {#include 'rungiec.iec'}

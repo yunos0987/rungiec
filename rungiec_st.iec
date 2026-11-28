@@ -1,8 +1,8 @@
-(* rungiec_st.iec - the ST mode of RUNGIEC: the public macros expand to IEC 61131-3 ST. *)
+(* rungiec_st.iec - the ST mode of Rungiec: the public macros expand to IEC 61131-3 ST. *)
 (* rungiec.iec includes this file at its end in the ST mode (RUNGIEC_LD not defined or zero); include rungiec.iec, not this file. The checks and counter updates that both modes share, the settings and the node table are in rungiec.iec. *)
 {#pragma once}
 {#if !(defined(_RUNGIEC_LD) && _RUNGIEC_LD = 0)}
-{#error RUNGIEC rungiec_st.iec is the ST mode part of rungiec.iec; include rungiec.iec instead}
+{#error Rungiec rungiec_st.iec is the ST mode part of rungiec.iec; include rungiec.iec instead}
 {#else}
 (* Working variable declarations. RungiecPrev is always static (var), never var_temp. *)
 (* RungiecSp starts at -1 so that a POU whose BEGIN_RUNGIEC() init statements did not run faults on the first push (RungiecStIn[0] is out of bounds); the init statements set it to 0. *)
@@ -20,7 +20,7 @@
 {#define BEGIN_RUNGIEC() _RUNGIEC_START() _RUNGIEC_INIT()}
 {#define END_RUNGIEC() _RUNGIEC_END()}
 
-{#define _RUNGIEC_CHILD(...) __assert(__VA_ARGC__ = 1, RUNGIEC empty element, look for a doubled or trailing comma) __VA_ARGS__}
+{#define _RUNGIEC_CHILD(...) __assert(__VA_ARGC__ = 1, Rungiec empty element, look for a doubled or trailing comma) __VA_ARGS__}
 
 (* Combinator stack handling. Elements and combinators end without ';' and their last statement is an assignment, *)
 (* so two children written without a comma between them are a jiecc syntax error. The parent adds the ';'. *)
@@ -157,7 +157,7 @@
 (* Inline ST. ST_EXEC(statements): the ST statements run only when powered (not in an OFF MC zone); the power after the element equals the power before it. To pass a result on, assign it to a variable and read it with a contact: ST_EXEC(Ok := Pos > Lim;), CONTACT(Ok). *)
 (* The statements are joined with the comma-protecting built-in, so a bare comma (case labels 1, 2:) is part of the statements and does not split the arguments of RUNG, SERIES, PARALLEL, WIRE or BEGIN_MC (tested in t099). The ';' after the last statement may be written or left out (an empty statement is valid ST). *)
 (* Do not write DSL macros, return, directives, comments or Rungiec names in the statements. *)
-{#define ST_EXEC(...) __assert(__VA_ARGC__ >= 1, RUNGIEC ST_EXEC has no statements) RungiecTmp := RungiecEn; if RungiecTmp then __nosplit(__VA_ARGS__); end_if; RungiecVal := RungiecTmp}
+{#define ST_EXEC(...) __assert(__VA_ARGC__ >= 1, Rungiec ST_EXEC has no statements) RungiecTmp := RungiecEn; if RungiecTmp then __nosplit(__VA_ARGS__); end_if; RungiecVal := RungiecTmp}
 
 (* RETURN(): returns from the POU when powered. Write it as the last child of a top-level RUNG or WIRE; a WIRE with RETURN() or JMP() is the last WIRE before END_NET() (checked by the next WIRE, see WIRE). *)
 {#define RETURN() _RUNGIEC_RETURN_CHECKS() RungiecTmp := RungiecEn; if RungiecTmp then return; end_if; RungiecVal := RungiecTmp}
@@ -182,7 +182,7 @@
 (* Statement macros: RUNG, BEGIN_MC, END_MC, LABEL, BEGIN_NET, WIRE and END_NET end their own statement with ';' (do not write one). *)
 (* RUNG, WIRE, BEGIN_MC, END_MC, LABEL and END_NET have RungiecStIn[1 - RungiecSp] := RungiecIn (LABEL right after the label): index 1 at the top level, 0 or below when the macro was nested inside an element, so a nested one faults at run time. A BEGIN_NET written as a child of RUNG, WIRE or BEGIN_MC is a preprocessing error (the network check of the outer macro or of BEGIN_NET itself). *)
 (* Between networks (after RUNG, END_NET, BEGIN_MC, END_MC and LABEL, and after a JMP that jumped): RungiecSp = 0, RungiecAcc = TRUE, RungiecEn = RungiecIn = RungiecRail. *)
-{#define RUNG(...) __assert(__counter_peek(rungiec_net) = 0, RUNGIEC RUNG inside BEGIN_NET and END_NET) _RUNGIEC_ARITY_CHECK(RUNG, __VA_ARGC__) RungiecStIn[1 - RungiecSp] := RungiecIn; RungiecEn := RungiecRail; RungiecIn := RungiecRail; _RUNGIEC_SERIES_ANY(__VA_ARGS__);}
+{#define RUNG(...) __assert(__counter_peek(rungiec_net) = 0, Rungiec RUNG inside BEGIN_NET and END_NET) _RUNGIEC_ARITY_CHECK(RUNG, __VA_ARGC__) RungiecStIn[1 - RungiecSp] := RungiecIn; RungiecEn := RungiecRail; RungiecIn := RungiecRail; _RUNGIEC_SERIES_ANY(__VA_ARGS__);}
 
 (* BEGIN_MC(conditions...): from here to the matching END_MC() the left rail is the series of the conditions under the current rail. Zones nest up to RUNGIEC_MC_MAX; END_MC() closes the innermost one. *)
 {#define BEGIN_MC(...) _RUNGIEC_BEGIN_MC_CHECKS(__VA_ARGC__) RungiecStIn[1 - RungiecSp] := RungiecIn; RungiecEn := RungiecRail; RungiecIn := RungiecRail; _RUNGIEC_SERIES_ANY(__VA_ARGS__); RungiecMcSt[__counter_peek(rungiec_mc)] := RungiecRail; RungiecRail := RungiecVal; RungiecEn := RungiecRail; RungiecIn := RungiecRail;}
