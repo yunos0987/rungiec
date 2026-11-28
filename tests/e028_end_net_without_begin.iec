@@ -1,4 +1,4 @@
-(* @expect pp-error PP91: .RUNGIEC END_NET without BEGIN_NET *)
+(* @expect pp-error PP91: .Rungiec END_NET without BEGIN_NET *)
 (* @cycles 1 *)
 (* Purpose: END_NET() with no open network is a preprocessing error. *)
 {#include 'rungiec.iec'}

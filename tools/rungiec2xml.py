@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Convert RUNGIEC fragments written by xml2rungiec back to standard IEC 61131-10 LD XML.
+"""Convert Rungiec fragments written by xml2rungiec back to standard IEC 61131-10 LD XML.
 
 usage: python tools/rungiec2xml.py DIR/rungiec --out FILE.xml [--creation-date ISO]
 
@@ -128,7 +128,7 @@ def convert(frag_dir, out_file, creation_date=None):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="RUNGIEC fragments -> standard IEC 61131-10 LD XML")
+    parser = argparse.ArgumentParser(description="Rungiec fragments -> standard IEC 61131-10 LD XML")
     parser.add_argument("input", help="directory of .iec fragments (DIR/rungiec of xml2rungiec)")
     parser.add_argument("--out", required=True)
     parser.add_argument("--creation-date", default=None, help="creationDateTime, e.g. 2026-01-01T00:00:00Z")

@@ -1,18 +1,18 @@
-(* rungiec_ld.iec - the LD mode of RUNGIEC: the public macros write the IEC 61131-10 LD XML of Rung objects into the ld body instead of ST. *)
+(* rungiec_ld.iec - the LD mode of Rungiec: the public macros write the IEC 61131-10 LD XML of Rung objects into the ld body instead of ST. *)
 (* rungiec.iec includes this file at its end in the LD mode (RUNGIEC_LD defined and nonzero); include rungiec.iec, not this file. Convert with jiepp -P -nC (or jiecc -D RUNGIEC_LD -P -nC): a line marker or a comment left in the ld body breaks the XML. *)
 {#pragma once}
 {#if !(defined(_RUNGIEC_LD) && _RUNGIEC_LD = 1)}
-{#error RUNGIEC rungiec_ld.iec is the LD mode part of rungiec.iec; include rungiec.iec instead}
+{#error Rungiec rungiec_ld.iec is the LD mode part of rungiec.iec; include rungiec.iec instead}
 {#else}
 (* Settings of the LD mode. RUNGIEC_LD_FANIN_MAX is the largest number of IDs that merge into one input (the ends of the branches of a PARALLEL); the generated set operations end at 32. The depth and arity tables end at 16 and 32. *)
 {#ifndef RUNGIEC_LD_FANIN_MAX}
 {#define RUNGIEC_LD_FANIN_MAX 16}
 {#endif}
 {#if RUNGIEC_LD_FANIN_MAX < 1 || RUNGIEC_LD_FANIN_MAX > 32}
-{#error RUNGIEC LD: merge limit RUNGIEC_LD_FANIN_MAX is out of range 1 to 32}
+{#error Rungiec LD: merge limit RUNGIEC_LD_FANIN_MAX is out of range 1 to 32}
 {#endif}
 {#if RUNGIEC_NEST_MAX > 16}
-{#error RUNGIEC LD: nest limit RUNGIEC_NEST_MAX exceeds 16, the depth of the generated LD tables}
+{#error Rungiec LD: nest limit RUNGIEC_NEST_MAX exceeds 16, the depth of the generated LD tables}
 {#endif}
 (* JMP and LABEL write the LD objects Jump and the label of a Rung, so every target allows them (the checks of JMP and LABEL in rungiec.iec read this). *)
 {#define _RUNGIEC_JUMP_OK 1}
@@ -21,7 +21,7 @@
 (* A statement macro (RUNG) evaluates its children from the top: _RUNGIEC_LD_EV<L> checks the tag (_RUNGIEC_LD_CHECK) and pastes _RUNGIEC_LD_EV<L>_ to it, which selects the element or combinator of depth L. jiepp does not expand a macro inside itself, so every macro on the evaluation path has one generated copy per depth. *)
 (* _RUNGIEC_LD_CHECK evaluates the table entry of the child into a counter and compares the counter with 31415 (comparing the expression directly gives the type error PP50 for a trailing or B, not the check PP91). It pastes _RUNGIEC_LD_IS_ to the first token of the child. A tag gives the token _RUNGIEC_LD_TAG, which is not a macro. The token is then pasted to a prefix on its first token and to a suffix on its last token (_RUNGIEC_CAT3_X), and the result is a name defined as 31415 only when the child is the tag alone: a tag followed by more tokens (a trailing expression such as or B, or a missing comma) puts the suffix on another token, and anything else (a bare name, A and B, A = B) gives a name that is not defined. The value is not 1, so that a child such as A = B does not pass. The check is PP91 whether or not -Werror=undef is given. *)
 {#define _RUNGIEC_LD_TAGOF__RUNGIEC_LD_TAG_ 31415}
-{#define _RUNGIEC_LD_CHECK(node) _RUNGIEC_LD_SET(_rungiec_ld_t, 0)_RUNGIEC_LD_SET(_rungiec_ld_t, _RUNGIEC_CAT3_X(_RUNGIEC_LD_TAGOF_, _RUNGIEC_CAT_X(_RUNGIEC_LD_IS_, node), _))__assert(_RUNGIEC_LD_GET(_rungiec_ld_t) = 31415, RUNGIEC LD: a child is not an element, SERIES or PARALLEL)}
+{#define _RUNGIEC_LD_CHECK(node) _RUNGIEC_LD_SET(_rungiec_ld_t, 0)_RUNGIEC_LD_SET(_rungiec_ld_t, _RUNGIEC_CAT3_X(_RUNGIEC_LD_TAGOF_, _RUNGIEC_CAT_X(_RUNGIEC_LD_IS_, node), _))__assert(_RUNGIEC_LD_GET(_rungiec_ld_t) = 31415, Rungiec LD: a child is not an element, SERIES or PARALLEL)}
 {#define _RUNGIEC_LD_EDGE(tag, x, n) _RUNGIEC_EDGE_CHECK(n)tag (x)}
 
 (* Sets of IDs in named counters: set p has the size p_n and the members p_s0, p_s1 and so on. The counter names are pasted, so they reach the counter built-ins as parameters. _rungiec_ld_i<L> and _rungiec_ld_o<L> are the input and output sets of depth L; _rungiec_ld_n<K> is the set of network node K, _rungiec_ld_nr<K> is 1 once a WIRE has read node K, and _rungiec_ld_r is the right power rail set of a network; _rungiec_ld_t is a scratch counter. *)
@@ -35,7 +35,7 @@
 {#define _RUNGIEC_LD_APPEND(s, d) _RUNGIEC_CAT_X(_RUNGIEC_LD_AP_, _RUNGIEC_LD_GET(_RUNGIEC_LD_N(s)))(s, d)}
 (* _RUNGIEC_LD_PUSH adds v to p unless p has it already. *)
 {#define _RUNGIEC_LD_PUSH(p, v) _RUNGIEC_LD_SET(_rungiec_ld_t, _RUNGIEC_CAT_X(_RUNGIEC_LD_HAS_, _RUNGIEC_LD_GET(_RUNGIEC_LD_N(p)))(p, v))_RUNGIEC_CAT_X(_RUNGIEC_LD_PUSH_, _RUNGIEC_LD_GET(_rungiec_ld_t))(p, v)}
-{#define _RUNGIEC_LD_PUSH_0(p, v) __assert(_RUNGIEC_LD_GET(_RUNGIEC_LD_N(p)) < RUNGIEC_LD_FANIN_MAX, RUNGIEC LD: too many parallel ends merge into one element; raise RUNGIEC_LD_FANIN_MAX)_RUNGIEC_LD_SET(_RUNGIEC_LD_S(p, _RUNGIEC_LD_GET(_RUNGIEC_LD_N(p))), v)_RUNGIEC_LD_SET(_RUNGIEC_LD_N(p), _RUNGIEC_LD_GET(_RUNGIEC_LD_N(p)) + 1)}
+{#define _RUNGIEC_LD_PUSH_0(p, v) __assert(_RUNGIEC_LD_GET(_RUNGIEC_LD_N(p)) < RUNGIEC_LD_FANIN_MAX, Rungiec LD: too many parallel ends merge into one element; raise RUNGIEC_LD_FANIN_MAX)_RUNGIEC_LD_SET(_RUNGIEC_LD_S(p, _RUNGIEC_LD_GET(_RUNGIEC_LD_N(p))), v)_RUNGIEC_LD_SET(_RUNGIEC_LD_N(p), _RUNGIEC_LD_GET(_RUNGIEC_LD_N(p)) + 1)}
 {#define _RUNGIEC_LD_PUSH_1(p, v)}
 (* jiepp drops a $n at the start or the end of a define body, so a body that starts with a line break begins with _RUNGIEC_LD_NL(), which expands to nothing. *)
 {#define _RUNGIEC_LD_NL()}
@@ -85,12 +85,12 @@
 {#define BEGIN_RUNGIEC() _RUNGIEC_START()__counter_set(_rungiec_ld_id, 1)__counter_set(_rungiec_ld_rung, 1)${ld$}}
 {#define END_RUNGIEC() _RUNGIEC_END() ${end$}}
 (* RUNG: a Rung with the left power rail, the series of the children and the right power rail on the output set. *)
-{#define RUNG(...) __assert(__counter_peek(rungiec_net) = 0, RUNGIEC RUNG inside BEGIN_NET and END_NET)_RUNGIEC_ARITY_CHECK(RUNG, __VA_ARGC__)_RUNGIEC_LD_RUNG_I(__counter(_rungiec_ld_id), __VA_ARGS__)}
+{#define RUNG(...) __assert(__counter_peek(rungiec_net) = 0, Rungiec RUNG inside BEGIN_NET and END_NET)_RUNGIEC_ARITY_CHECK(RUNG, __VA_ARGC__)_RUNGIEC_LD_RUNG_I(__counter(_rungiec_ld_id), __VA_ARGS__)}
 {#define _RUNGIEC_LD_RUNG_I(id, ...) _RUNGIEC_LD_HEAD(id)_RUNGIEC_LD_ONE(_rungiec_ld_i0, id)_RUNGIEC_LD_EV0(_RUNGIEC_LD_SER_T (__VA_ARGS__))_RUNGIEC_LD_RAIL(_rungiec_ld_o0)$n</Rung>}
 {#define SERIES(...) _RUNGIEC_ARITY_CHECK(SERIES, __VA_ARGC__)_RUNGIEC_LD_SER_T (__VA_ARGS__)}
 {#define PARALLEL(...) _RUNGIEC_ARITY_CHECK(PARALLEL, __VA_ARGC__)_RUNGIEC_LD_PAR_T (__VA_ARGS__)}
 (* An operand or a label is written into an XML attribute, so an empty one is checked when the element is written. *)
-{#define _RUNGIEC_LD_EMPTY_CHECK(m, what, x) __assert(_RUNGIEC_COUNT(x) = 1, RUNGIEC LD: m has an empty what)}
+{#define _RUNGIEC_LD_EMPTY_CHECK(m, what, x) __assert(_RUNGIEC_COUNT(x) = 1, Rungiec LD: m has an empty what)}
 {#define _RUNGIEC_LD_EMPTY_CHECK2(m, a, b) _RUNGIEC_LD_EMPTY_CHECK(m, operand, a)_RUNGIEC_LD_EMPTY_CHECK(m, operand, b)}
 {#define CONTACT(x) _RUNGIEC_LD_EMPTY_CHECK(CONTACT, operand, x)_RUNGIEC_LD_CONTACT_T (x)}
 {#define NOT_CONTACT(x) _RUNGIEC_LD_EMPTY_CHECK(NOT_CONTACT, operand, x)_RUNGIEC_LD_NOT_CONTACT_T (x)}
@@ -134,8 +134,8 @@
 (* Boxes: an FbdObject Block. A function block box has instanceName; its typeName is "" for FB_SCAN, FB_IN, FB_BOX, FB_EXEC and FB_ENO (jiecc fills in the type from the declaration of the instance) and the type argument for FBT_SCAN, FBT_IN, FBT_BOX, FBT_EXEC and FBT_ENO. A function box has typeName and no instanceName. FB_SCAN and FBT_SCAN have no power input; FB_IN, FBT_IN, FB_BOX and FBT_BOX connect the power to the input pin; the other boxes to EN. FB_BOX and FBT_BOX pass the output pin on; FB_ENO, FBT_ENO, FUN_ENO and FUN_ENO_RET pass ENO on; the other boxes pass their input set on unchanged. *)
 (* The call arguments are named only: a := argument is a DataSource into an InputVariable, a => argument an OutputVariable into a DataSink. A positional argument is the jiepp error PP81 of the argument built-ins. *)
 (* The names are checked when a box is written: an empty instance, type, function, pin or destination name, or more call arguments than the generated table holds, is PP91. *)
-{#define _RUNGIEC_LD_NAME_CHECK(m, x) __assert(_RUNGIEC_COUNT(x) = 1, RUNGIEC LD: m has an empty name before its call arguments)}
-{#define _RUNGIEC_LD_ARGC_CHECK(m, ...) __assert(__VA_ARGC__ <= _RUNGIEC_LD_ARGS_MAX, RUNGIEC LD: m has more than _RUNGIEC_LD_ARGS_MAX call arguments)}
+{#define _RUNGIEC_LD_NAME_CHECK(m, x) __assert(_RUNGIEC_COUNT(x) = 1, Rungiec LD: m has an empty name before its call arguments)}
+{#define _RUNGIEC_LD_ARGC_CHECK(m, ...) __assert(__VA_ARGC__ <= _RUNGIEC_LD_ARGS_MAX, Rungiec LD: m has more than _RUNGIEC_LD_ARGS_MAX call arguments)}
 {#define FB_SCAN(inst, ...) _RUNGIEC_LD_NAME_CHECK(FB_SCAN, inst)_RUNGIEC_LD_ARGC_CHECK(FB_SCAN __VA_OPT__(,) __VA_ARGS__)_RUNGIEC_LD_FB_SCAN_T (inst __VA_OPT__(,) __VA_ARGS__)}
 {#define FB_IN(inst, pin, ...) _RUNGIEC_LD_NAME_CHECK(FB_IN, inst)_RUNGIEC_LD_NAME_CHECK(FB_IN, pin)_RUNGIEC_LD_ARGC_CHECK(FB_IN __VA_OPT__(,) __VA_ARGS__)_RUNGIEC_LD_FB_IN_T (inst, pin __VA_OPT__(,) __VA_ARGS__)}
 {#define FB_BOX(inst, in_pin, out_pin, ...) _RUNGIEC_LD_NAME_CHECK(FB_BOX, inst)_RUNGIEC_LD_NAME_CHECK(FB_BOX, in_pin)_RUNGIEC_LD_NAME_CHECK(FB_BOX, out_pin)_RUNGIEC_LD_ARGC_CHECK(FB_BOX __VA_OPT__(,) __VA_ARGS__)_RUNGIEC_LD_FB_BOX_T (inst, in_pin, out_pin __VA_OPT__(,) __VA_ARGS__)}
@@ -197,7 +197,7 @@
 {#define _RUNGIEC_LD_FUN_ENO_E(i, o, fn, ...) _RUNGIEC_LD_SRC(__VA_ARGS__)$n<FbdObject xsi:type="Block" typeName=__xmlattr(fn)>_RUNGIEC_LD_INS(1, _RUNGIEC_LD_POWER("EN", i) __VA_OPT__(,) __VA_ARGS__)_RUNGIEC_LD_OUTS(1, 0, _RUNGIEC_LD_ENO(__counter(_rungiec_ld_id), o) __VA_OPT__(,) __VA_ARGS__)_RUNGIEC_LD_ARGS(_RUNGIEC_LD_ARG_4_ __VA_OPT__(,) __VA_ARGS__)}
 {#define _RUNGIEC_LD_FUN_ENO_RET_E(i, o, dst, fn, ...) _RUNGIEC_LD_SRC(__VA_ARGS__)$n<FbdObject xsi:type="Block" typeName=__xmlattr(fn)>_RUNGIEC_LD_INS(1, _RUNGIEC_LD_POWER("EN", i) __VA_OPT__(,) __VA_ARGS__)_RUNGIEC_LD_OUTS(2, 1, _RUNGIEC_LD_ENO(__counter(_rungiec_ld_id), o) __VA_OPT__(,) __VA_ARGS__)_RUNGIEC_LD_SINK(dst)_RUNGIEC_LD_ARGS(_RUNGIEC_LD_ARG_4_ __VA_OPT__(,) __VA_ARGS__)}
 (* ST_EXEC(statements): the Omron inline ST object (smcext:InlineST, with its namespace on the element). The statements are joined with the comma-protecting built-in as in the ST mode, so a bare comma (case labels 1, 2:) does not split the arguments, and written as the element text (only & < > escaped). It has an ID of its own but passes its input set on, as the ST mode passes the power on. *)
-{#define ST_EXEC(...) __assert(__VA_ARGC__ >= 1, RUNGIEC ST_EXEC has no statements)_RUNGIEC_LD_ST_EXEC_T (__nosplit(__VA_ARGS__))}
+{#define ST_EXEC(...) __assert(__VA_ARGC__ >= 1, Rungiec ST_EXEC has no statements)_RUNGIEC_LD_ST_EXEC_T (__nosplit(__VA_ARGS__))}
 {#define _RUNGIEC_LD_ST_EXEC_E(i, o, ...) _RUNGIEC_LD_COPY(i, o)$n<LdObject xsi:type="smcext:InlineST" xmlns:smcext="https://www.ia.omron.com/Smc"><smcext:ConnectionPointIn>_RUNGIEC_LD_CONNS(i)</smcext:ConnectionPointIn><smcext:ConnectionPointOut connectionPointOutId=__xmlattr(__counter(_rungiec_ld_id))/><smcext:ST><ST>__xmltext(__nosplit(__VA_ARGS__))</ST></smcext:ST></LdObject>}
 
 (* Generated tables: do not edit by hand; change tools/gen_arity_table.py and generate them again (python tools/gen_arity_table.py --ld). *)
@@ -482,8 +482,8 @@
 {#define _RUNGIEC_LD_EV0__RUNGIEC_LD_FUN_ENO_T(...) _RUNGIEC_LD_FUN_ENO_E(_rungiec_ld_i0, _rungiec_ld_o0, __VA_ARGS__)}
 {#define _RUNGIEC_LD_EV0__RUNGIEC_LD_FUN_ENO_RET_T(...) _RUNGIEC_LD_FUN_ENO_RET_E(_rungiec_ld_i0, _rungiec_ld_o0, __VA_ARGS__)}
 {#define _RUNGIEC_LD_EV0__RUNGIEC_LD_ST_EXEC_T(...) _RUNGIEC_LD_ST_EXEC_E(_rungiec_ld_i0, _rungiec_ld_o0, __VA_ARGS__)}
-{#define _RUNGIEC_LD_EV0__RUNGIEC_LD_SER_T(...) __assert(0 < RUNGIEC_NEST_MAX, RUNGIEC LD: nesting exceeds RUNGIEC_NEST_MAX)_RUNGIEC_LD_COPY(_rungiec_ld_i0, _rungiec_ld_i1)_RUNGIEC_CAT_X(_RUNGIEC_LD_SER0_, __VA_ARGC__)(__VA_ARGS__)_RUNGIEC_LD_COPY(_rungiec_ld_o1, _rungiec_ld_o0)}
-{#define _RUNGIEC_LD_EV0__RUNGIEC_LD_PAR_T(...) __assert(0 < RUNGIEC_NEST_MAX, RUNGIEC LD: nesting exceeds RUNGIEC_NEST_MAX)_RUNGIEC_LD_CLR(_rungiec_ld_o0)_RUNGIEC_CAT_X(_RUNGIEC_LD_PAR0_, __VA_ARGC__)(__VA_ARGS__)}
+{#define _RUNGIEC_LD_EV0__RUNGIEC_LD_SER_T(...) __assert(0 < RUNGIEC_NEST_MAX, Rungiec LD: nesting exceeds RUNGIEC_NEST_MAX)_RUNGIEC_LD_COPY(_rungiec_ld_i0, _rungiec_ld_i1)_RUNGIEC_CAT_X(_RUNGIEC_LD_SER0_, __VA_ARGC__)(__VA_ARGS__)_RUNGIEC_LD_COPY(_rungiec_ld_o1, _rungiec_ld_o0)}
+{#define _RUNGIEC_LD_EV0__RUNGIEC_LD_PAR_T(...) __assert(0 < RUNGIEC_NEST_MAX, Rungiec LD: nesting exceeds RUNGIEC_NEST_MAX)_RUNGIEC_LD_CLR(_rungiec_ld_o0)_RUNGIEC_CAT_X(_RUNGIEC_LD_PAR0_, __VA_ARGC__)(__VA_ARGS__)}
 {#define _RUNGIEC_LD_SS0(c) _RUNGIEC_LD_COPY(_rungiec_ld_o1, _rungiec_ld_i1)_RUNGIEC_LD_EV1(c)}
 {#define _RUNGIEC_LD_PP0(c) _RUNGIEC_LD_COPY(_rungiec_ld_i0, _rungiec_ld_i1)_RUNGIEC_LD_EV1(c)_RUNGIEC_LD_APPEND(_rungiec_ld_o1, _rungiec_ld_o0)}
 {#define _RUNGIEC_LD_SER0_1(c1) _RUNGIEC_LD_EV1(c1)}
@@ -587,8 +587,8 @@
 {#define _RUNGIEC_LD_EV1__RUNGIEC_LD_FUN_ENO_T(...) _RUNGIEC_LD_FUN_ENO_E(_rungiec_ld_i1, _rungiec_ld_o1, __VA_ARGS__)}
 {#define _RUNGIEC_LD_EV1__RUNGIEC_LD_FUN_ENO_RET_T(...) _RUNGIEC_LD_FUN_ENO_RET_E(_rungiec_ld_i1, _rungiec_ld_o1, __VA_ARGS__)}
 {#define _RUNGIEC_LD_EV1__RUNGIEC_LD_ST_EXEC_T(...) _RUNGIEC_LD_ST_EXEC_E(_rungiec_ld_i1, _rungiec_ld_o1, __VA_ARGS__)}
-{#define _RUNGIEC_LD_EV1__RUNGIEC_LD_SER_T(...) __assert(1 < RUNGIEC_NEST_MAX, RUNGIEC LD: nesting exceeds RUNGIEC_NEST_MAX)_RUNGIEC_LD_COPY(_rungiec_ld_i1, _rungiec_ld_i2)_RUNGIEC_CAT_X(_RUNGIEC_LD_SER1_, __VA_ARGC__)(__VA_ARGS__)_RUNGIEC_LD_COPY(_rungiec_ld_o2, _rungiec_ld_o1)}
-{#define _RUNGIEC_LD_EV1__RUNGIEC_LD_PAR_T(...) __assert(1 < RUNGIEC_NEST_MAX, RUNGIEC LD: nesting exceeds RUNGIEC_NEST_MAX)_RUNGIEC_LD_CLR(_rungiec_ld_o1)_RUNGIEC_CAT_X(_RUNGIEC_LD_PAR1_, __VA_ARGC__)(__VA_ARGS__)}
+{#define _RUNGIEC_LD_EV1__RUNGIEC_LD_SER_T(...) __assert(1 < RUNGIEC_NEST_MAX, Rungiec LD: nesting exceeds RUNGIEC_NEST_MAX)_RUNGIEC_LD_COPY(_rungiec_ld_i1, _rungiec_ld_i2)_RUNGIEC_CAT_X(_RUNGIEC_LD_SER1_, __VA_ARGC__)(__VA_ARGS__)_RUNGIEC_LD_COPY(_rungiec_ld_o2, _rungiec_ld_o1)}
+{#define _RUNGIEC_LD_EV1__RUNGIEC_LD_PAR_T(...) __assert(1 < RUNGIEC_NEST_MAX, Rungiec LD: nesting exceeds RUNGIEC_NEST_MAX)_RUNGIEC_LD_CLR(_rungiec_ld_o1)_RUNGIEC_CAT_X(_RUNGIEC_LD_PAR1_, __VA_ARGC__)(__VA_ARGS__)}
 {#define _RUNGIEC_LD_SS1(c) _RUNGIEC_LD_COPY(_rungiec_ld_o2, _rungiec_ld_i2)_RUNGIEC_LD_EV2(c)}
 {#define _RUNGIEC_LD_PP1(c) _RUNGIEC_LD_COPY(_rungiec_ld_i1, _rungiec_ld_i2)_RUNGIEC_LD_EV2(c)_RUNGIEC_LD_APPEND(_rungiec_ld_o2, _rungiec_ld_o1)}
 {#define _RUNGIEC_LD_SER1_1(c1) _RUNGIEC_LD_EV2(c1)}
@@ -692,8 +692,8 @@
 {#define _RUNGIEC_LD_EV2__RUNGIEC_LD_FUN_ENO_T(...) _RUNGIEC_LD_FUN_ENO_E(_rungiec_ld_i2, _rungiec_ld_o2, __VA_ARGS__)}
 {#define _RUNGIEC_LD_EV2__RUNGIEC_LD_FUN_ENO_RET_T(...) _RUNGIEC_LD_FUN_ENO_RET_E(_rungiec_ld_i2, _rungiec_ld_o2, __VA_ARGS__)}
 {#define _RUNGIEC_LD_EV2__RUNGIEC_LD_ST_EXEC_T(...) _RUNGIEC_LD_ST_EXEC_E(_rungiec_ld_i2, _rungiec_ld_o2, __VA_ARGS__)}
-{#define _RUNGIEC_LD_EV2__RUNGIEC_LD_SER_T(...) __assert(2 < RUNGIEC_NEST_MAX, RUNGIEC LD: nesting exceeds RUNGIEC_NEST_MAX)_RUNGIEC_LD_COPY(_rungiec_ld_i2, _rungiec_ld_i3)_RUNGIEC_CAT_X(_RUNGIEC_LD_SER2_, __VA_ARGC__)(__VA_ARGS__)_RUNGIEC_LD_COPY(_rungiec_ld_o3, _rungiec_ld_o2)}
-{#define _RUNGIEC_LD_EV2__RUNGIEC_LD_PAR_T(...) __assert(2 < RUNGIEC_NEST_MAX, RUNGIEC LD: nesting exceeds RUNGIEC_NEST_MAX)_RUNGIEC_LD_CLR(_rungiec_ld_o2)_RUNGIEC_CAT_X(_RUNGIEC_LD_PAR2_, __VA_ARGC__)(__VA_ARGS__)}
+{#define _RUNGIEC_LD_EV2__RUNGIEC_LD_SER_T(...) __assert(2 < RUNGIEC_NEST_MAX, Rungiec LD: nesting exceeds RUNGIEC_NEST_MAX)_RUNGIEC_LD_COPY(_rungiec_ld_i2, _rungiec_ld_i3)_RUNGIEC_CAT_X(_RUNGIEC_LD_SER2_, __VA_ARGC__)(__VA_ARGS__)_RUNGIEC_LD_COPY(_rungiec_ld_o3, _rungiec_ld_o2)}
+{#define _RUNGIEC_LD_EV2__RUNGIEC_LD_PAR_T(...) __assert(2 < RUNGIEC_NEST_MAX, Rungiec LD: nesting exceeds RUNGIEC_NEST_MAX)_RUNGIEC_LD_CLR(_rungiec_ld_o2)_RUNGIEC_CAT_X(_RUNGIEC_LD_PAR2_, __VA_ARGC__)(__VA_ARGS__)}
 {#define _RUNGIEC_LD_SS2(c) _RUNGIEC_LD_COPY(_rungiec_ld_o3, _rungiec_ld_i3)_RUNGIEC_LD_EV3(c)}
 {#define _RUNGIEC_LD_PP2(c) _RUNGIEC_LD_COPY(_rungiec_ld_i2, _rungiec_ld_i3)_RUNGIEC_LD_EV3(c)_RUNGIEC_LD_APPEND(_rungiec_ld_o3, _rungiec_ld_o2)}
 {#define _RUNGIEC_LD_SER2_1(c1) _RUNGIEC_LD_EV3(c1)}
@@ -797,8 +797,8 @@
 {#define _RUNGIEC_LD_EV3__RUNGIEC_LD_FUN_ENO_T(...) _RUNGIEC_LD_FUN_ENO_E(_rungiec_ld_i3, _rungiec_ld_o3, __VA_ARGS__)}
 {#define _RUNGIEC_LD_EV3__RUNGIEC_LD_FUN_ENO_RET_T(...) _RUNGIEC_LD_FUN_ENO_RET_E(_rungiec_ld_i3, _rungiec_ld_o3, __VA_ARGS__)}
 {#define _RUNGIEC_LD_EV3__RUNGIEC_LD_ST_EXEC_T(...) _RUNGIEC_LD_ST_EXEC_E(_rungiec_ld_i3, _rungiec_ld_o3, __VA_ARGS__)}
-{#define _RUNGIEC_LD_EV3__RUNGIEC_LD_SER_T(...) __assert(3 < RUNGIEC_NEST_MAX, RUNGIEC LD: nesting exceeds RUNGIEC_NEST_MAX)_RUNGIEC_LD_COPY(_rungiec_ld_i3, _rungiec_ld_i4)_RUNGIEC_CAT_X(_RUNGIEC_LD_SER3_, __VA_ARGC__)(__VA_ARGS__)_RUNGIEC_LD_COPY(_rungiec_ld_o4, _rungiec_ld_o3)}
-{#define _RUNGIEC_LD_EV3__RUNGIEC_LD_PAR_T(...) __assert(3 < RUNGIEC_NEST_MAX, RUNGIEC LD: nesting exceeds RUNGIEC_NEST_MAX)_RUNGIEC_LD_CLR(_rungiec_ld_o3)_RUNGIEC_CAT_X(_RUNGIEC_LD_PAR3_, __VA_ARGC__)(__VA_ARGS__)}
+{#define _RUNGIEC_LD_EV3__RUNGIEC_LD_SER_T(...) __assert(3 < RUNGIEC_NEST_MAX, Rungiec LD: nesting exceeds RUNGIEC_NEST_MAX)_RUNGIEC_LD_COPY(_rungiec_ld_i3, _rungiec_ld_i4)_RUNGIEC_CAT_X(_RUNGIEC_LD_SER3_, __VA_ARGC__)(__VA_ARGS__)_RUNGIEC_LD_COPY(_rungiec_ld_o4, _rungiec_ld_o3)}
+{#define _RUNGIEC_LD_EV3__RUNGIEC_LD_PAR_T(...) __assert(3 < RUNGIEC_NEST_MAX, Rungiec LD: nesting exceeds RUNGIEC_NEST_MAX)_RUNGIEC_LD_CLR(_rungiec_ld_o3)_RUNGIEC_CAT_X(_RUNGIEC_LD_PAR3_, __VA_ARGC__)(__VA_ARGS__)}
 {#define _RUNGIEC_LD_SS3(c) _RUNGIEC_LD_COPY(_rungiec_ld_o4, _rungiec_ld_i4)_RUNGIEC_LD_EV4(c)}
 {#define _RUNGIEC_LD_PP3(c) _RUNGIEC_LD_COPY(_rungiec_ld_i3, _rungiec_ld_i4)_RUNGIEC_LD_EV4(c)_RUNGIEC_LD_APPEND(_rungiec_ld_o4, _rungiec_ld_o3)}
 {#define _RUNGIEC_LD_SER3_1(c1) _RUNGIEC_LD_EV4(c1)}
@@ -902,8 +902,8 @@
 {#define _RUNGIEC_LD_EV4__RUNGIEC_LD_FUN_ENO_T(...) _RUNGIEC_LD_FUN_ENO_E(_rungiec_ld_i4, _rungiec_ld_o4, __VA_ARGS__)}
 {#define _RUNGIEC_LD_EV4__RUNGIEC_LD_FUN_ENO_RET_T(...) _RUNGIEC_LD_FUN_ENO_RET_E(_rungiec_ld_i4, _rungiec_ld_o4, __VA_ARGS__)}
 {#define _RUNGIEC_LD_EV4__RUNGIEC_LD_ST_EXEC_T(...) _RUNGIEC_LD_ST_EXEC_E(_rungiec_ld_i4, _rungiec_ld_o4, __VA_ARGS__)}
-{#define _RUNGIEC_LD_EV4__RUNGIEC_LD_SER_T(...) __assert(4 < RUNGIEC_NEST_MAX, RUNGIEC LD: nesting exceeds RUNGIEC_NEST_MAX)_RUNGIEC_LD_COPY(_rungiec_ld_i4, _rungiec_ld_i5)_RUNGIEC_CAT_X(_RUNGIEC_LD_SER4_, __VA_ARGC__)(__VA_ARGS__)_RUNGIEC_LD_COPY(_rungiec_ld_o5, _rungiec_ld_o4)}
-{#define _RUNGIEC_LD_EV4__RUNGIEC_LD_PAR_T(...) __assert(4 < RUNGIEC_NEST_MAX, RUNGIEC LD: nesting exceeds RUNGIEC_NEST_MAX)_RUNGIEC_LD_CLR(_rungiec_ld_o4)_RUNGIEC_CAT_X(_RUNGIEC_LD_PAR4_, __VA_ARGC__)(__VA_ARGS__)}
+{#define _RUNGIEC_LD_EV4__RUNGIEC_LD_SER_T(...) __assert(4 < RUNGIEC_NEST_MAX, Rungiec LD: nesting exceeds RUNGIEC_NEST_MAX)_RUNGIEC_LD_COPY(_rungiec_ld_i4, _rungiec_ld_i5)_RUNGIEC_CAT_X(_RUNGIEC_LD_SER4_, __VA_ARGC__)(__VA_ARGS__)_RUNGIEC_LD_COPY(_rungiec_ld_o5, _rungiec_ld_o4)}
+{#define _RUNGIEC_LD_EV4__RUNGIEC_LD_PAR_T(...) __assert(4 < RUNGIEC_NEST_MAX, Rungiec LD: nesting exceeds RUNGIEC_NEST_MAX)_RUNGIEC_LD_CLR(_rungiec_ld_o4)_RUNGIEC_CAT_X(_RUNGIEC_LD_PAR4_, __VA_ARGC__)(__VA_ARGS__)}
 {#define _RUNGIEC_LD_SS4(c) _RUNGIEC_LD_COPY(_rungiec_ld_o5, _rungiec_ld_i5)_RUNGIEC_LD_EV5(c)}
 {#define _RUNGIEC_LD_PP4(c) _RUNGIEC_LD_COPY(_rungiec_ld_i4, _rungiec_ld_i5)_RUNGIEC_LD_EV5(c)_RUNGIEC_LD_APPEND(_rungiec_ld_o5, _rungiec_ld_o4)}
 {#define _RUNGIEC_LD_SER4_1(c1) _RUNGIEC_LD_EV5(c1)}
@@ -1007,8 +1007,8 @@
 {#define _RUNGIEC_LD_EV5__RUNGIEC_LD_FUN_ENO_T(...) _RUNGIEC_LD_FUN_ENO_E(_rungiec_ld_i5, _rungiec_ld_o5, __VA_ARGS__)}
 {#define _RUNGIEC_LD_EV5__RUNGIEC_LD_FUN_ENO_RET_T(...) _RUNGIEC_LD_FUN_ENO_RET_E(_rungiec_ld_i5, _rungiec_ld_o5, __VA_ARGS__)}
 {#define _RUNGIEC_LD_EV5__RUNGIEC_LD_ST_EXEC_T(...) _RUNGIEC_LD_ST_EXEC_E(_rungiec_ld_i5, _rungiec_ld_o5, __VA_ARGS__)}
-{#define _RUNGIEC_LD_EV5__RUNGIEC_LD_SER_T(...) __assert(5 < RUNGIEC_NEST_MAX, RUNGIEC LD: nesting exceeds RUNGIEC_NEST_MAX)_RUNGIEC_LD_COPY(_rungiec_ld_i5, _rungiec_ld_i6)_RUNGIEC_CAT_X(_RUNGIEC_LD_SER5_, __VA_ARGC__)(__VA_ARGS__)_RUNGIEC_LD_COPY(_rungiec_ld_o6, _rungiec_ld_o5)}
-{#define _RUNGIEC_LD_EV5__RUNGIEC_LD_PAR_T(...) __assert(5 < RUNGIEC_NEST_MAX, RUNGIEC LD: nesting exceeds RUNGIEC_NEST_MAX)_RUNGIEC_LD_CLR(_rungiec_ld_o5)_RUNGIEC_CAT_X(_RUNGIEC_LD_PAR5_, __VA_ARGC__)(__VA_ARGS__)}
+{#define _RUNGIEC_LD_EV5__RUNGIEC_LD_SER_T(...) __assert(5 < RUNGIEC_NEST_MAX, Rungiec LD: nesting exceeds RUNGIEC_NEST_MAX)_RUNGIEC_LD_COPY(_rungiec_ld_i5, _rungiec_ld_i6)_RUNGIEC_CAT_X(_RUNGIEC_LD_SER5_, __VA_ARGC__)(__VA_ARGS__)_RUNGIEC_LD_COPY(_rungiec_ld_o6, _rungiec_ld_o5)}
+{#define _RUNGIEC_LD_EV5__RUNGIEC_LD_PAR_T(...) __assert(5 < RUNGIEC_NEST_MAX, Rungiec LD: nesting exceeds RUNGIEC_NEST_MAX)_RUNGIEC_LD_CLR(_rungiec_ld_o5)_RUNGIEC_CAT_X(_RUNGIEC_LD_PAR5_, __VA_ARGC__)(__VA_ARGS__)}
 {#define _RUNGIEC_LD_SS5(c) _RUNGIEC_LD_COPY(_rungiec_ld_o6, _rungiec_ld_i6)_RUNGIEC_LD_EV6(c)}
 {#define _RUNGIEC_LD_PP5(c) _RUNGIEC_LD_COPY(_rungiec_ld_i5, _rungiec_ld_i6)_RUNGIEC_LD_EV6(c)_RUNGIEC_LD_APPEND(_rungiec_ld_o6, _rungiec_ld_o5)}
 {#define _RUNGIEC_LD_SER5_1(c1) _RUNGIEC_LD_EV6(c1)}
@@ -1112,8 +1112,8 @@
 {#define _RUNGIEC_LD_EV6__RUNGIEC_LD_FUN_ENO_T(...) _RUNGIEC_LD_FUN_ENO_E(_rungiec_ld_i6, _rungiec_ld_o6, __VA_ARGS__)}
 {#define _RUNGIEC_LD_EV6__RUNGIEC_LD_FUN_ENO_RET_T(...) _RUNGIEC_LD_FUN_ENO_RET_E(_rungiec_ld_i6, _rungiec_ld_o6, __VA_ARGS__)}
 {#define _RUNGIEC_LD_EV6__RUNGIEC_LD_ST_EXEC_T(...) _RUNGIEC_LD_ST_EXEC_E(_rungiec_ld_i6, _rungiec_ld_o6, __VA_ARGS__)}
-{#define _RUNGIEC_LD_EV6__RUNGIEC_LD_SER_T(...) __assert(6 < RUNGIEC_NEST_MAX, RUNGIEC LD: nesting exceeds RUNGIEC_NEST_MAX)_RUNGIEC_LD_COPY(_rungiec_ld_i6, _rungiec_ld_i7)_RUNGIEC_CAT_X(_RUNGIEC_LD_SER6_, __VA_ARGC__)(__VA_ARGS__)_RUNGIEC_LD_COPY(_rungiec_ld_o7, _rungiec_ld_o6)}
-{#define _RUNGIEC_LD_EV6__RUNGIEC_LD_PAR_T(...) __assert(6 < RUNGIEC_NEST_MAX, RUNGIEC LD: nesting exceeds RUNGIEC_NEST_MAX)_RUNGIEC_LD_CLR(_rungiec_ld_o6)_RUNGIEC_CAT_X(_RUNGIEC_LD_PAR6_, __VA_ARGC__)(__VA_ARGS__)}
+{#define _RUNGIEC_LD_EV6__RUNGIEC_LD_SER_T(...) __assert(6 < RUNGIEC_NEST_MAX, Rungiec LD: nesting exceeds RUNGIEC_NEST_MAX)_RUNGIEC_LD_COPY(_rungiec_ld_i6, _rungiec_ld_i7)_RUNGIEC_CAT_X(_RUNGIEC_LD_SER6_, __VA_ARGC__)(__VA_ARGS__)_RUNGIEC_LD_COPY(_rungiec_ld_o7, _rungiec_ld_o6)}
+{#define _RUNGIEC_LD_EV6__RUNGIEC_LD_PAR_T(...) __assert(6 < RUNGIEC_NEST_MAX, Rungiec LD: nesting exceeds RUNGIEC_NEST_MAX)_RUNGIEC_LD_CLR(_rungiec_ld_o6)_RUNGIEC_CAT_X(_RUNGIEC_LD_PAR6_, __VA_ARGC__)(__VA_ARGS__)}
 {#define _RUNGIEC_LD_SS6(c) _RUNGIEC_LD_COPY(_rungiec_ld_o7, _rungiec_ld_i7)_RUNGIEC_LD_EV7(c)}
 {#define _RUNGIEC_LD_PP6(c) _RUNGIEC_LD_COPY(_rungiec_ld_i6, _rungiec_ld_i7)_RUNGIEC_LD_EV7(c)_RUNGIEC_LD_APPEND(_rungiec_ld_o7, _rungiec_ld_o6)}
 {#define _RUNGIEC_LD_SER6_1(c1) _RUNGIEC_LD_EV7(c1)}
@@ -1217,8 +1217,8 @@
 {#define _RUNGIEC_LD_EV7__RUNGIEC_LD_FUN_ENO_T(...) _RUNGIEC_LD_FUN_ENO_E(_rungiec_ld_i7, _rungiec_ld_o7, __VA_ARGS__)}
 {#define _RUNGIEC_LD_EV7__RUNGIEC_LD_FUN_ENO_RET_T(...) _RUNGIEC_LD_FUN_ENO_RET_E(_rungiec_ld_i7, _rungiec_ld_o7, __VA_ARGS__)}
 {#define _RUNGIEC_LD_EV7__RUNGIEC_LD_ST_EXEC_T(...) _RUNGIEC_LD_ST_EXEC_E(_rungiec_ld_i7, _rungiec_ld_o7, __VA_ARGS__)}
-{#define _RUNGIEC_LD_EV7__RUNGIEC_LD_SER_T(...) __assert(7 < RUNGIEC_NEST_MAX, RUNGIEC LD: nesting exceeds RUNGIEC_NEST_MAX)_RUNGIEC_LD_COPY(_rungiec_ld_i7, _rungiec_ld_i8)_RUNGIEC_CAT_X(_RUNGIEC_LD_SER7_, __VA_ARGC__)(__VA_ARGS__)_RUNGIEC_LD_COPY(_rungiec_ld_o8, _rungiec_ld_o7)}
-{#define _RUNGIEC_LD_EV7__RUNGIEC_LD_PAR_T(...) __assert(7 < RUNGIEC_NEST_MAX, RUNGIEC LD: nesting exceeds RUNGIEC_NEST_MAX)_RUNGIEC_LD_CLR(_rungiec_ld_o7)_RUNGIEC_CAT_X(_RUNGIEC_LD_PAR7_, __VA_ARGC__)(__VA_ARGS__)}
+{#define _RUNGIEC_LD_EV7__RUNGIEC_LD_SER_T(...) __assert(7 < RUNGIEC_NEST_MAX, Rungiec LD: nesting exceeds RUNGIEC_NEST_MAX)_RUNGIEC_LD_COPY(_rungiec_ld_i7, _rungiec_ld_i8)_RUNGIEC_CAT_X(_RUNGIEC_LD_SER7_, __VA_ARGC__)(__VA_ARGS__)_RUNGIEC_LD_COPY(_rungiec_ld_o8, _rungiec_ld_o7)}
+{#define _RUNGIEC_LD_EV7__RUNGIEC_LD_PAR_T(...) __assert(7 < RUNGIEC_NEST_MAX, Rungiec LD: nesting exceeds RUNGIEC_NEST_MAX)_RUNGIEC_LD_CLR(_rungiec_ld_o7)_RUNGIEC_CAT_X(_RUNGIEC_LD_PAR7_, __VA_ARGC__)(__VA_ARGS__)}
 {#define _RUNGIEC_LD_SS7(c) _RUNGIEC_LD_COPY(_rungiec_ld_o8, _rungiec_ld_i8)_RUNGIEC_LD_EV8(c)}
 {#define _RUNGIEC_LD_PP7(c) _RUNGIEC_LD_COPY(_rungiec_ld_i7, _rungiec_ld_i8)_RUNGIEC_LD_EV8(c)_RUNGIEC_LD_APPEND(_rungiec_ld_o8, _rungiec_ld_o7)}
 {#define _RUNGIEC_LD_SER7_1(c1) _RUNGIEC_LD_EV8(c1)}
@@ -1322,8 +1322,8 @@
 {#define _RUNGIEC_LD_EV8__RUNGIEC_LD_FUN_ENO_T(...) _RUNGIEC_LD_FUN_ENO_E(_rungiec_ld_i8, _rungiec_ld_o8, __VA_ARGS__)}
 {#define _RUNGIEC_LD_EV8__RUNGIEC_LD_FUN_ENO_RET_T(...) _RUNGIEC_LD_FUN_ENO_RET_E(_rungiec_ld_i8, _rungiec_ld_o8, __VA_ARGS__)}
 {#define _RUNGIEC_LD_EV8__RUNGIEC_LD_ST_EXEC_T(...) _RUNGIEC_LD_ST_EXEC_E(_rungiec_ld_i8, _rungiec_ld_o8, __VA_ARGS__)}
-{#define _RUNGIEC_LD_EV8__RUNGIEC_LD_SER_T(...) __assert(8 < RUNGIEC_NEST_MAX, RUNGIEC LD: nesting exceeds RUNGIEC_NEST_MAX)_RUNGIEC_LD_COPY(_rungiec_ld_i8, _rungiec_ld_i9)_RUNGIEC_CAT_X(_RUNGIEC_LD_SER8_, __VA_ARGC__)(__VA_ARGS__)_RUNGIEC_LD_COPY(_rungiec_ld_o9, _rungiec_ld_o8)}
-{#define _RUNGIEC_LD_EV8__RUNGIEC_LD_PAR_T(...) __assert(8 < RUNGIEC_NEST_MAX, RUNGIEC LD: nesting exceeds RUNGIEC_NEST_MAX)_RUNGIEC_LD_CLR(_rungiec_ld_o8)_RUNGIEC_CAT_X(_RUNGIEC_LD_PAR8_, __VA_ARGC__)(__VA_ARGS__)}
+{#define _RUNGIEC_LD_EV8__RUNGIEC_LD_SER_T(...) __assert(8 < RUNGIEC_NEST_MAX, Rungiec LD: nesting exceeds RUNGIEC_NEST_MAX)_RUNGIEC_LD_COPY(_rungiec_ld_i8, _rungiec_ld_i9)_RUNGIEC_CAT_X(_RUNGIEC_LD_SER8_, __VA_ARGC__)(__VA_ARGS__)_RUNGIEC_LD_COPY(_rungiec_ld_o9, _rungiec_ld_o8)}
+{#define _RUNGIEC_LD_EV8__RUNGIEC_LD_PAR_T(...) __assert(8 < RUNGIEC_NEST_MAX, Rungiec LD: nesting exceeds RUNGIEC_NEST_MAX)_RUNGIEC_LD_CLR(_rungiec_ld_o8)_RUNGIEC_CAT_X(_RUNGIEC_LD_PAR8_, __VA_ARGC__)(__VA_ARGS__)}
 {#define _RUNGIEC_LD_SS8(c) _RUNGIEC_LD_COPY(_rungiec_ld_o9, _rungiec_ld_i9)_RUNGIEC_LD_EV9(c)}
 {#define _RUNGIEC_LD_PP8(c) _RUNGIEC_LD_COPY(_rungiec_ld_i8, _rungiec_ld_i9)_RUNGIEC_LD_EV9(c)_RUNGIEC_LD_APPEND(_rungiec_ld_o9, _rungiec_ld_o8)}
 {#define _RUNGIEC_LD_SER8_1(c1) _RUNGIEC_LD_EV9(c1)}
@@ -1427,8 +1427,8 @@
 {#define _RUNGIEC_LD_EV9__RUNGIEC_LD_FUN_ENO_T(...) _RUNGIEC_LD_FUN_ENO_E(_rungiec_ld_i9, _rungiec_ld_o9, __VA_ARGS__)}
 {#define _RUNGIEC_LD_EV9__RUNGIEC_LD_FUN_ENO_RET_T(...) _RUNGIEC_LD_FUN_ENO_RET_E(_rungiec_ld_i9, _rungiec_ld_o9, __VA_ARGS__)}
 {#define _RUNGIEC_LD_EV9__RUNGIEC_LD_ST_EXEC_T(...) _RUNGIEC_LD_ST_EXEC_E(_rungiec_ld_i9, _rungiec_ld_o9, __VA_ARGS__)}
-{#define _RUNGIEC_LD_EV9__RUNGIEC_LD_SER_T(...) __assert(9 < RUNGIEC_NEST_MAX, RUNGIEC LD: nesting exceeds RUNGIEC_NEST_MAX)_RUNGIEC_LD_COPY(_rungiec_ld_i9, _rungiec_ld_i10)_RUNGIEC_CAT_X(_RUNGIEC_LD_SER9_, __VA_ARGC__)(__VA_ARGS__)_RUNGIEC_LD_COPY(_rungiec_ld_o10, _rungiec_ld_o9)}
-{#define _RUNGIEC_LD_EV9__RUNGIEC_LD_PAR_T(...) __assert(9 < RUNGIEC_NEST_MAX, RUNGIEC LD: nesting exceeds RUNGIEC_NEST_MAX)_RUNGIEC_LD_CLR(_rungiec_ld_o9)_RUNGIEC_CAT_X(_RUNGIEC_LD_PAR9_, __VA_ARGC__)(__VA_ARGS__)}
+{#define _RUNGIEC_LD_EV9__RUNGIEC_LD_SER_T(...) __assert(9 < RUNGIEC_NEST_MAX, Rungiec LD: nesting exceeds RUNGIEC_NEST_MAX)_RUNGIEC_LD_COPY(_rungiec_ld_i9, _rungiec_ld_i10)_RUNGIEC_CAT_X(_RUNGIEC_LD_SER9_, __VA_ARGC__)(__VA_ARGS__)_RUNGIEC_LD_COPY(_rungiec_ld_o10, _rungiec_ld_o9)}
+{#define _RUNGIEC_LD_EV9__RUNGIEC_LD_PAR_T(...) __assert(9 < RUNGIEC_NEST_MAX, Rungiec LD: nesting exceeds RUNGIEC_NEST_MAX)_RUNGIEC_LD_CLR(_rungiec_ld_o9)_RUNGIEC_CAT_X(_RUNGIEC_LD_PAR9_, __VA_ARGC__)(__VA_ARGS__)}
 {#define _RUNGIEC_LD_SS9(c) _RUNGIEC_LD_COPY(_rungiec_ld_o10, _rungiec_ld_i10)_RUNGIEC_LD_EV10(c)}
 {#define _RUNGIEC_LD_PP9(c) _RUNGIEC_LD_COPY(_rungiec_ld_i9, _rungiec_ld_i10)_RUNGIEC_LD_EV10(c)_RUNGIEC_LD_APPEND(_rungiec_ld_o10, _rungiec_ld_o9)}
 {#define _RUNGIEC_LD_SER9_1(c1) _RUNGIEC_LD_EV10(c1)}
@@ -1532,8 +1532,8 @@
 {#define _RUNGIEC_LD_EV10__RUNGIEC_LD_FUN_ENO_T(...) _RUNGIEC_LD_FUN_ENO_E(_rungiec_ld_i10, _rungiec_ld_o10, __VA_ARGS__)}
 {#define _RUNGIEC_LD_EV10__RUNGIEC_LD_FUN_ENO_RET_T(...) _RUNGIEC_LD_FUN_ENO_RET_E(_rungiec_ld_i10, _rungiec_ld_o10, __VA_ARGS__)}
 {#define _RUNGIEC_LD_EV10__RUNGIEC_LD_ST_EXEC_T(...) _RUNGIEC_LD_ST_EXEC_E(_rungiec_ld_i10, _rungiec_ld_o10, __VA_ARGS__)}
-{#define _RUNGIEC_LD_EV10__RUNGIEC_LD_SER_T(...) __assert(10 < RUNGIEC_NEST_MAX, RUNGIEC LD: nesting exceeds RUNGIEC_NEST_MAX)_RUNGIEC_LD_COPY(_rungiec_ld_i10, _rungiec_ld_i11)_RUNGIEC_CAT_X(_RUNGIEC_LD_SER10_, __VA_ARGC__)(__VA_ARGS__)_RUNGIEC_LD_COPY(_rungiec_ld_o11, _rungiec_ld_o10)}
-{#define _RUNGIEC_LD_EV10__RUNGIEC_LD_PAR_T(...) __assert(10 < RUNGIEC_NEST_MAX, RUNGIEC LD: nesting exceeds RUNGIEC_NEST_MAX)_RUNGIEC_LD_CLR(_rungiec_ld_o10)_RUNGIEC_CAT_X(_RUNGIEC_LD_PAR10_, __VA_ARGC__)(__VA_ARGS__)}
+{#define _RUNGIEC_LD_EV10__RUNGIEC_LD_SER_T(...) __assert(10 < RUNGIEC_NEST_MAX, Rungiec LD: nesting exceeds RUNGIEC_NEST_MAX)_RUNGIEC_LD_COPY(_rungiec_ld_i10, _rungiec_ld_i11)_RUNGIEC_CAT_X(_RUNGIEC_LD_SER10_, __VA_ARGC__)(__VA_ARGS__)_RUNGIEC_LD_COPY(_rungiec_ld_o11, _rungiec_ld_o10)}
+{#define _RUNGIEC_LD_EV10__RUNGIEC_LD_PAR_T(...) __assert(10 < RUNGIEC_NEST_MAX, Rungiec LD: nesting exceeds RUNGIEC_NEST_MAX)_RUNGIEC_LD_CLR(_rungiec_ld_o10)_RUNGIEC_CAT_X(_RUNGIEC_LD_PAR10_, __VA_ARGC__)(__VA_ARGS__)}
 {#define _RUNGIEC_LD_SS10(c) _RUNGIEC_LD_COPY(_rungiec_ld_o11, _rungiec_ld_i11)_RUNGIEC_LD_EV11(c)}
 {#define _RUNGIEC_LD_PP10(c) _RUNGIEC_LD_COPY(_rungiec_ld_i10, _rungiec_ld_i11)_RUNGIEC_LD_EV11(c)_RUNGIEC_LD_APPEND(_rungiec_ld_o11, _rungiec_ld_o10)}
 {#define _RUNGIEC_LD_SER10_1(c1) _RUNGIEC_LD_EV11(c1)}
@@ -1637,8 +1637,8 @@
 {#define _RUNGIEC_LD_EV11__RUNGIEC_LD_FUN_ENO_T(...) _RUNGIEC_LD_FUN_ENO_E(_rungiec_ld_i11, _rungiec_ld_o11, __VA_ARGS__)}
 {#define _RUNGIEC_LD_EV11__RUNGIEC_LD_FUN_ENO_RET_T(...) _RUNGIEC_LD_FUN_ENO_RET_E(_rungiec_ld_i11, _rungiec_ld_o11, __VA_ARGS__)}
 {#define _RUNGIEC_LD_EV11__RUNGIEC_LD_ST_EXEC_T(...) _RUNGIEC_LD_ST_EXEC_E(_rungiec_ld_i11, _rungiec_ld_o11, __VA_ARGS__)}
-{#define _RUNGIEC_LD_EV11__RUNGIEC_LD_SER_T(...) __assert(11 < RUNGIEC_NEST_MAX, RUNGIEC LD: nesting exceeds RUNGIEC_NEST_MAX)_RUNGIEC_LD_COPY(_rungiec_ld_i11, _rungiec_ld_i12)_RUNGIEC_CAT_X(_RUNGIEC_LD_SER11_, __VA_ARGC__)(__VA_ARGS__)_RUNGIEC_LD_COPY(_rungiec_ld_o12, _rungiec_ld_o11)}
-{#define _RUNGIEC_LD_EV11__RUNGIEC_LD_PAR_T(...) __assert(11 < RUNGIEC_NEST_MAX, RUNGIEC LD: nesting exceeds RUNGIEC_NEST_MAX)_RUNGIEC_LD_CLR(_rungiec_ld_o11)_RUNGIEC_CAT_X(_RUNGIEC_LD_PAR11_, __VA_ARGC__)(__VA_ARGS__)}
+{#define _RUNGIEC_LD_EV11__RUNGIEC_LD_SER_T(...) __assert(11 < RUNGIEC_NEST_MAX, Rungiec LD: nesting exceeds RUNGIEC_NEST_MAX)_RUNGIEC_LD_COPY(_rungiec_ld_i11, _rungiec_ld_i12)_RUNGIEC_CAT_X(_RUNGIEC_LD_SER11_, __VA_ARGC__)(__VA_ARGS__)_RUNGIEC_LD_COPY(_rungiec_ld_o12, _rungiec_ld_o11)}
+{#define _RUNGIEC_LD_EV11__RUNGIEC_LD_PAR_T(...) __assert(11 < RUNGIEC_NEST_MAX, Rungiec LD: nesting exceeds RUNGIEC_NEST_MAX)_RUNGIEC_LD_CLR(_rungiec_ld_o11)_RUNGIEC_CAT_X(_RUNGIEC_LD_PAR11_, __VA_ARGC__)(__VA_ARGS__)}
 {#define _RUNGIEC_LD_SS11(c) _RUNGIEC_LD_COPY(_rungiec_ld_o12, _rungiec_ld_i12)_RUNGIEC_LD_EV12(c)}
 {#define _RUNGIEC_LD_PP11(c) _RUNGIEC_LD_COPY(_rungiec_ld_i11, _rungiec_ld_i12)_RUNGIEC_LD_EV12(c)_RUNGIEC_LD_APPEND(_rungiec_ld_o12, _rungiec_ld_o11)}
 {#define _RUNGIEC_LD_SER11_1(c1) _RUNGIEC_LD_EV12(c1)}
@@ -1742,8 +1742,8 @@
 {#define _RUNGIEC_LD_EV12__RUNGIEC_LD_FUN_ENO_T(...) _RUNGIEC_LD_FUN_ENO_E(_rungiec_ld_i12, _rungiec_ld_o12, __VA_ARGS__)}
 {#define _RUNGIEC_LD_EV12__RUNGIEC_LD_FUN_ENO_RET_T(...) _RUNGIEC_LD_FUN_ENO_RET_E(_rungiec_ld_i12, _rungiec_ld_o12, __VA_ARGS__)}
 {#define _RUNGIEC_LD_EV12__RUNGIEC_LD_ST_EXEC_T(...) _RUNGIEC_LD_ST_EXEC_E(_rungiec_ld_i12, _rungiec_ld_o12, __VA_ARGS__)}
-{#define _RUNGIEC_LD_EV12__RUNGIEC_LD_SER_T(...) __assert(12 < RUNGIEC_NEST_MAX, RUNGIEC LD: nesting exceeds RUNGIEC_NEST_MAX)_RUNGIEC_LD_COPY(_rungiec_ld_i12, _rungiec_ld_i13)_RUNGIEC_CAT_X(_RUNGIEC_LD_SER12_, __VA_ARGC__)(__VA_ARGS__)_RUNGIEC_LD_COPY(_rungiec_ld_o13, _rungiec_ld_o12)}
-{#define _RUNGIEC_LD_EV12__RUNGIEC_LD_PAR_T(...) __assert(12 < RUNGIEC_NEST_MAX, RUNGIEC LD: nesting exceeds RUNGIEC_NEST_MAX)_RUNGIEC_LD_CLR(_rungiec_ld_o12)_RUNGIEC_CAT_X(_RUNGIEC_LD_PAR12_, __VA_ARGC__)(__VA_ARGS__)}
+{#define _RUNGIEC_LD_EV12__RUNGIEC_LD_SER_T(...) __assert(12 < RUNGIEC_NEST_MAX, Rungiec LD: nesting exceeds RUNGIEC_NEST_MAX)_RUNGIEC_LD_COPY(_rungiec_ld_i12, _rungiec_ld_i13)_RUNGIEC_CAT_X(_RUNGIEC_LD_SER12_, __VA_ARGC__)(__VA_ARGS__)_RUNGIEC_LD_COPY(_rungiec_ld_o13, _rungiec_ld_o12)}
+{#define _RUNGIEC_LD_EV12__RUNGIEC_LD_PAR_T(...) __assert(12 < RUNGIEC_NEST_MAX, Rungiec LD: nesting exceeds RUNGIEC_NEST_MAX)_RUNGIEC_LD_CLR(_rungiec_ld_o12)_RUNGIEC_CAT_X(_RUNGIEC_LD_PAR12_, __VA_ARGC__)(__VA_ARGS__)}
 {#define _RUNGIEC_LD_SS12(c) _RUNGIEC_LD_COPY(_rungiec_ld_o13, _rungiec_ld_i13)_RUNGIEC_LD_EV13(c)}
 {#define _RUNGIEC_LD_PP12(c) _RUNGIEC_LD_COPY(_rungiec_ld_i12, _rungiec_ld_i13)_RUNGIEC_LD_EV13(c)_RUNGIEC_LD_APPEND(_rungiec_ld_o13, _rungiec_ld_o12)}
 {#define _RUNGIEC_LD_SER12_1(c1) _RUNGIEC_LD_EV13(c1)}
@@ -1847,8 +1847,8 @@
 {#define _RUNGIEC_LD_EV13__RUNGIEC_LD_FUN_ENO_T(...) _RUNGIEC_LD_FUN_ENO_E(_rungiec_ld_i13, _rungiec_ld_o13, __VA_ARGS__)}
 {#define _RUNGIEC_LD_EV13__RUNGIEC_LD_FUN_ENO_RET_T(...) _RUNGIEC_LD_FUN_ENO_RET_E(_rungiec_ld_i13, _rungiec_ld_o13, __VA_ARGS__)}
 {#define _RUNGIEC_LD_EV13__RUNGIEC_LD_ST_EXEC_T(...) _RUNGIEC_LD_ST_EXEC_E(_rungiec_ld_i13, _rungiec_ld_o13, __VA_ARGS__)}
-{#define _RUNGIEC_LD_EV13__RUNGIEC_LD_SER_T(...) __assert(13 < RUNGIEC_NEST_MAX, RUNGIEC LD: nesting exceeds RUNGIEC_NEST_MAX)_RUNGIEC_LD_COPY(_rungiec_ld_i13, _rungiec_ld_i14)_RUNGIEC_CAT_X(_RUNGIEC_LD_SER13_, __VA_ARGC__)(__VA_ARGS__)_RUNGIEC_LD_COPY(_rungiec_ld_o14, _rungiec_ld_o13)}
-{#define _RUNGIEC_LD_EV13__RUNGIEC_LD_PAR_T(...) __assert(13 < RUNGIEC_NEST_MAX, RUNGIEC LD: nesting exceeds RUNGIEC_NEST_MAX)_RUNGIEC_LD_CLR(_rungiec_ld_o13)_RUNGIEC_CAT_X(_RUNGIEC_LD_PAR13_, __VA_ARGC__)(__VA_ARGS__)}
+{#define _RUNGIEC_LD_EV13__RUNGIEC_LD_SER_T(...) __assert(13 < RUNGIEC_NEST_MAX, Rungiec LD: nesting exceeds RUNGIEC_NEST_MAX)_RUNGIEC_LD_COPY(_rungiec_ld_i13, _rungiec_ld_i14)_RUNGIEC_CAT_X(_RUNGIEC_LD_SER13_, __VA_ARGC__)(__VA_ARGS__)_RUNGIEC_LD_COPY(_rungiec_ld_o14, _rungiec_ld_o13)}
+{#define _RUNGIEC_LD_EV13__RUNGIEC_LD_PAR_T(...) __assert(13 < RUNGIEC_NEST_MAX, Rungiec LD: nesting exceeds RUNGIEC_NEST_MAX)_RUNGIEC_LD_CLR(_rungiec_ld_o13)_RUNGIEC_CAT_X(_RUNGIEC_LD_PAR13_, __VA_ARGC__)(__VA_ARGS__)}
 {#define _RUNGIEC_LD_SS13(c) _RUNGIEC_LD_COPY(_rungiec_ld_o14, _rungiec_ld_i14)_RUNGIEC_LD_EV14(c)}
 {#define _RUNGIEC_LD_PP13(c) _RUNGIEC_LD_COPY(_rungiec_ld_i13, _rungiec_ld_i14)_RUNGIEC_LD_EV14(c)_RUNGIEC_LD_APPEND(_rungiec_ld_o14, _rungiec_ld_o13)}
 {#define _RUNGIEC_LD_SER13_1(c1) _RUNGIEC_LD_EV14(c1)}
@@ -1952,8 +1952,8 @@
 {#define _RUNGIEC_LD_EV14__RUNGIEC_LD_FUN_ENO_T(...) _RUNGIEC_LD_FUN_ENO_E(_rungiec_ld_i14, _rungiec_ld_o14, __VA_ARGS__)}
 {#define _RUNGIEC_LD_EV14__RUNGIEC_LD_FUN_ENO_RET_T(...) _RUNGIEC_LD_FUN_ENO_RET_E(_rungiec_ld_i14, _rungiec_ld_o14, __VA_ARGS__)}
 {#define _RUNGIEC_LD_EV14__RUNGIEC_LD_ST_EXEC_T(...) _RUNGIEC_LD_ST_EXEC_E(_rungiec_ld_i14, _rungiec_ld_o14, __VA_ARGS__)}
-{#define _RUNGIEC_LD_EV14__RUNGIEC_LD_SER_T(...) __assert(14 < RUNGIEC_NEST_MAX, RUNGIEC LD: nesting exceeds RUNGIEC_NEST_MAX)_RUNGIEC_LD_COPY(_rungiec_ld_i14, _rungiec_ld_i15)_RUNGIEC_CAT_X(_RUNGIEC_LD_SER14_, __VA_ARGC__)(__VA_ARGS__)_RUNGIEC_LD_COPY(_rungiec_ld_o15, _rungiec_ld_o14)}
-{#define _RUNGIEC_LD_EV14__RUNGIEC_LD_PAR_T(...) __assert(14 < RUNGIEC_NEST_MAX, RUNGIEC LD: nesting exceeds RUNGIEC_NEST_MAX)_RUNGIEC_LD_CLR(_rungiec_ld_o14)_RUNGIEC_CAT_X(_RUNGIEC_LD_PAR14_, __VA_ARGC__)(__VA_ARGS__)}
+{#define _RUNGIEC_LD_EV14__RUNGIEC_LD_SER_T(...) __assert(14 < RUNGIEC_NEST_MAX, Rungiec LD: nesting exceeds RUNGIEC_NEST_MAX)_RUNGIEC_LD_COPY(_rungiec_ld_i14, _rungiec_ld_i15)_RUNGIEC_CAT_X(_RUNGIEC_LD_SER14_, __VA_ARGC__)(__VA_ARGS__)_RUNGIEC_LD_COPY(_rungiec_ld_o15, _rungiec_ld_o14)}
+{#define _RUNGIEC_LD_EV14__RUNGIEC_LD_PAR_T(...) __assert(14 < RUNGIEC_NEST_MAX, Rungiec LD: nesting exceeds RUNGIEC_NEST_MAX)_RUNGIEC_LD_CLR(_rungiec_ld_o14)_RUNGIEC_CAT_X(_RUNGIEC_LD_PAR14_, __VA_ARGC__)(__VA_ARGS__)}
 {#define _RUNGIEC_LD_SS14(c) _RUNGIEC_LD_COPY(_rungiec_ld_o15, _rungiec_ld_i15)_RUNGIEC_LD_EV15(c)}
 {#define _RUNGIEC_LD_PP14(c) _RUNGIEC_LD_COPY(_rungiec_ld_i14, _rungiec_ld_i15)_RUNGIEC_LD_EV15(c)_RUNGIEC_LD_APPEND(_rungiec_ld_o15, _rungiec_ld_o14)}
 {#define _RUNGIEC_LD_SER14_1(c1) _RUNGIEC_LD_EV15(c1)}
@@ -2057,8 +2057,8 @@
 {#define _RUNGIEC_LD_EV15__RUNGIEC_LD_FUN_ENO_T(...) _RUNGIEC_LD_FUN_ENO_E(_rungiec_ld_i15, _rungiec_ld_o15, __VA_ARGS__)}
 {#define _RUNGIEC_LD_EV15__RUNGIEC_LD_FUN_ENO_RET_T(...) _RUNGIEC_LD_FUN_ENO_RET_E(_rungiec_ld_i15, _rungiec_ld_o15, __VA_ARGS__)}
 {#define _RUNGIEC_LD_EV15__RUNGIEC_LD_ST_EXEC_T(...) _RUNGIEC_LD_ST_EXEC_E(_rungiec_ld_i15, _rungiec_ld_o15, __VA_ARGS__)}
-{#define _RUNGIEC_LD_EV15__RUNGIEC_LD_SER_T(...) __assert(15 < RUNGIEC_NEST_MAX, RUNGIEC LD: nesting exceeds RUNGIEC_NEST_MAX)_RUNGIEC_LD_COPY(_rungiec_ld_i15, _rungiec_ld_i16)_RUNGIEC_CAT_X(_RUNGIEC_LD_SER15_, __VA_ARGC__)(__VA_ARGS__)_RUNGIEC_LD_COPY(_rungiec_ld_o16, _rungiec_ld_o15)}
-{#define _RUNGIEC_LD_EV15__RUNGIEC_LD_PAR_T(...) __assert(15 < RUNGIEC_NEST_MAX, RUNGIEC LD: nesting exceeds RUNGIEC_NEST_MAX)_RUNGIEC_LD_CLR(_rungiec_ld_o15)_RUNGIEC_CAT_X(_RUNGIEC_LD_PAR15_, __VA_ARGC__)(__VA_ARGS__)}
+{#define _RUNGIEC_LD_EV15__RUNGIEC_LD_SER_T(...) __assert(15 < RUNGIEC_NEST_MAX, Rungiec LD: nesting exceeds RUNGIEC_NEST_MAX)_RUNGIEC_LD_COPY(_rungiec_ld_i15, _rungiec_ld_i16)_RUNGIEC_CAT_X(_RUNGIEC_LD_SER15_, __VA_ARGC__)(__VA_ARGS__)_RUNGIEC_LD_COPY(_rungiec_ld_o16, _rungiec_ld_o15)}
+{#define _RUNGIEC_LD_EV15__RUNGIEC_LD_PAR_T(...) __assert(15 < RUNGIEC_NEST_MAX, Rungiec LD: nesting exceeds RUNGIEC_NEST_MAX)_RUNGIEC_LD_CLR(_rungiec_ld_o15)_RUNGIEC_CAT_X(_RUNGIEC_LD_PAR15_, __VA_ARGC__)(__VA_ARGS__)}
 {#define _RUNGIEC_LD_SS15(c) _RUNGIEC_LD_COPY(_rungiec_ld_o16, _rungiec_ld_i16)_RUNGIEC_LD_EV16(c)}
 {#define _RUNGIEC_LD_PP15(c) _RUNGIEC_LD_COPY(_rungiec_ld_i15, _rungiec_ld_i16)_RUNGIEC_LD_EV16(c)_RUNGIEC_LD_APPEND(_rungiec_ld_o16, _rungiec_ld_o15)}
 {#define _RUNGIEC_LD_SER15_1(c1) _RUNGIEC_LD_EV16(c1)}
@@ -2162,7 +2162,7 @@
 {#define _RUNGIEC_LD_EV16__RUNGIEC_LD_FUN_ENO_T(...) _RUNGIEC_LD_FUN_ENO_E(_rungiec_ld_i16, _rungiec_ld_o16, __VA_ARGS__)}
 {#define _RUNGIEC_LD_EV16__RUNGIEC_LD_FUN_ENO_RET_T(...) _RUNGIEC_LD_FUN_ENO_RET_E(_rungiec_ld_i16, _rungiec_ld_o16, __VA_ARGS__)}
 {#define _RUNGIEC_LD_EV16__RUNGIEC_LD_ST_EXEC_T(...) _RUNGIEC_LD_ST_EXEC_E(_rungiec_ld_i16, _rungiec_ld_o16, __VA_ARGS__)}
-{#define _RUNGIEC_LD_EV16__RUNGIEC_LD_SER_T(...) __assert(16 < RUNGIEC_NEST_MAX, RUNGIEC LD: nesting exceeds RUNGIEC_NEST_MAX)}
-{#define _RUNGIEC_LD_EV16__RUNGIEC_LD_PAR_T(...) __assert(16 < RUNGIEC_NEST_MAX, RUNGIEC LD: nesting exceeds RUNGIEC_NEST_MAX)}
+{#define _RUNGIEC_LD_EV16__RUNGIEC_LD_SER_T(...) __assert(16 < RUNGIEC_NEST_MAX, Rungiec LD: nesting exceeds RUNGIEC_NEST_MAX)}
+{#define _RUNGIEC_LD_EV16__RUNGIEC_LD_PAR_T(...) __assert(16 < RUNGIEC_NEST_MAX, Rungiec LD: nesting exceeds RUNGIEC_NEST_MAX)}
 (* END GENERATED *)
 {#endif}

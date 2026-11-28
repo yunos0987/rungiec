@@ -1,4 +1,4 @@
-(* @expect pp-error PP91: .RUNGIEC WIRE from node 1 must be 0 or more and less than to node 1 *)
+(* @expect pp-error PP91: .Rungiec WIRE from node 1 must be 0 or more and less than to node 1 *)
 (* @cycles 1 *)
 (* Purpose: A WIRE whose from node is not less than its to node is a preprocessing error that names both nodes. *)
 {#include 'rungiec.iec'}

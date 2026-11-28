@@ -1,1 +1,2 @@
-rungiec.iec:13.0: error: PP91: 'RUNGIEC needs Jiecc 9.4.0 or later'
+In file included from tests/e071_jiecc_version_too_old.iec:5:
+rungiec.iec:13.0: error: PP91: 'Rungiec needs Jiecc 9.4.0 or later'

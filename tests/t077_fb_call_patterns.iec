@@ -1,7 +1,7 @@
 (* @expect pass *)
 (* @cycles 12 *)
 (* Purpose: FB call patterns of a real project: (1) output binding Q => Lamp on a FB_SCAN box (a TON with PT = 300 ms: Lamp on the 4th scan of Start); (2) a user FB with a var_in_out argument (a valve actuator that counts its opening edges in a caller-owned counter) called two ways: with FB_EXEC it runs only while powered, so the edge detector inside it misses the openings that happen while it is not called; with FB_SCAN it sees every scan and counts all of them; (3) the instance output read by a later contact in the same rung. *)
-(* Source: RUNGIEC README (box macros; stateful FBs need FB_SCAN) -- no external source; these are the call forms a project needs for timers and user FBs *)
+(* Source: Rungiec README (box macros; stateful FBs need FB_SCAN) -- no external source; these are the call forms a project needs for timers and user FBs *)
 {#include 'rungiec.iec'}
 {#include 't_jiecunit.iec'}
 DEFINE_CONFIGURATION(_JIEC_TESTNAMES_LIST_(t077_fb_call_patterns))

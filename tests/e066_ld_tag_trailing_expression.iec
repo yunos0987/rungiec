@@ -1,4 +1,4 @@
-(* @expect pp-error PP91: .RUNGIEC LD: a child is not an element, SERIES or PARALLEL *)
+(* @expect pp-error PP91: .Rungiec LD: a child is not an element, SERIES or PARALLEL *)
 (* @cycles 1 *)
 (* Purpose: In the LD mode an expression after an element (CONTACT(A) or B) is PP91 by the tag check; the check does not depend on -Werror=undef. *)
 (* @lint-allow LN14 *)

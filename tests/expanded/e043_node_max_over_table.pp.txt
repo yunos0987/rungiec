@@ -1,1 +1,2 @@
-rungiec.iec:52.0: error: PP91: 'RUNGIEC node limit 65 exceeds 64, the largest node number of the node table'
+In file included from tests/e043_node_max_over_table.iec:5:
+rungiec.iec:52.0: error: PP91: 'Rungiec node limit 65 exceeds 64, the largest node number of the node table'

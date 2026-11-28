@@ -1,12 +1,12 @@
-# RUNGIEC の書き方の手引き
+# Rungiec の書き方の手引き
 
-RUNGIEC でラダーを書くときの規則と、前処理やコンパイルで検出されない書き間違いへの注意をまとめる。マクロ 1 個ずつの仕様は [`REFERENCE.md`](REFERENCE.md) にある。
+Rungiec でラダーを書くときの規則と、前処理やコンパイルで検出されない書き間違いへの注意をまとめる。マクロ 1 個ずつの仕様は [`REFERENCE.md`](REFERENCE.md) にある。
 
 この文書に出てくるツール（jiepp: プリプロセッサ、jiecc: IEC 61131-10 XML への変換と `jiecc --run` での ST の実行）は [README の「目的」](../README.md#目的)で説明する。
 
 この文書に出てくる番号と記号:
 
-- `PPnn`（`PP54`、`PP91` など）: jiepp の診断の番号。RUNGIEC の前処理の検査に外れると PP91 になる。
+- `PPnn`（`PP54`、`PP91` など）: jiepp の診断の番号。Rungiec の前処理の検査に外れると PP91 になる。
 - `LNnn`（`LN10` など）: このリポジトリの lint（`tools/lint_rungiec.py`。前処理と jiecc でエラーにならない書き間違いを検査する）の規則の番号。
 - `t001`、`e048`、`f007` などの括弧書き: その動作を確認するテストの名前（`tests/` のファイル。接頭辞は `t` 成功、`e` 前処理エラー、`f` jiecc 段階のエラー、`r` 展開されずに残る、`x` 例題の確認）。
 
@@ -205,7 +205,7 @@ RUNG(CONTACT(A) CONTACT(B), COIL(Y))    (* 誤り: カンマが無い。jiecc �
 ### `{#ignore}` と POU の本体
 
 - ST モードの展開後の ST は、`BEGIN_RUNGIEC()` の初期化文から POU の終わりまで、POU の本体に直接並ぶ（`{st}` / `{end}` で囲まない）。Jiecc 9.4.0 は POU の本体の文を原文の順に実行する。POU の本体のコメントに `{st}` / `{end}` と書かない（`(* {st} *)` も jiecc がディレクティブとして読み、構文エラーになる）。
-- `{#ignore PP91}` は使わない。RUNGIEC の検査はすべて PP91 なので、抑制するとどの検査も効かなくなる。`{#ignore}` はそれより後の処理全体に及び、include したファイルの中に書いても利用者の POU の検査まで抑制する。項数エラー（`RUNG()` / `SERIES()`、上限超え）を抑制すると、振り分け先の無い `_RUNGIEC_SERIES_0(` などが ST に残る。テストランナーは展開後に `_RUNGIEC_` で始まる名前が残っていれば失敗にする（`r001`、`r002`）。
+- `{#ignore PP91}` は使わない。Rungiec の検査はすべて PP91 なので、抑制するとどの検査も効かなくなる。`{#ignore}` はそれより後の処理全体に及び、include したファイルの中に書いても利用者の POU の検査まで抑制する。項数エラー（`RUNG()` / `SERIES()`、上限超え）を抑制すると、振り分け先の無い `_RUNGIEC_SERIES_0(` などが ST に残る。テストランナーは展開後に `_RUNGIEC_` で始まる名前が残っていれば失敗にする（`r001`、`r002`）。
 
 ### `*_ENO` マクロの引数
 
@@ -274,10 +274,10 @@ tools\jiecc.exe examples/self_hold.iec -I . -D RUNGIEC_LD -P -nC -t omron -o sel
 | 制約 | 外れたとき |
 |---|---|
 | 関数・FB のボックスの呼び出しの引数は名前付き（`IN := Start`、`Q => Lamp`）だけ。XML の `InputVariable` / `OutputVariable` が引数の名前を持つため | 位置指定の引数（`FB_EXEC(Tm, Start)`、`FUN_EXEC_RET(R, Add, 3, 4)`）は jiepp の PP81 `No ':=' or '=>' in the argument of a built-in macro`。1 個の引数で同じ行が 4 行出る（`e062`）。ST モードでは通るが、lint の LN25 が指摘する |
-| ボックスの名前（インスタンス名、`FBT_*` の型名、関数名、`*_IN` の `pin`、`*_BOX` の `in_pin` と `out_pin`、`FUN_EXEC_RET` / `FUN_ENO_RET` の `dst`）を空にしない。呼び出しの引数は 32 個まで | PP91 `RUNGIEC LD: FB_EXEC has an empty name before its call arguments`（マクロの名前が入る）/ `RUNGIEC LD: FB_EXEC has more than 32 call arguments`。ST モードの `FB_EXEC()` は前処理を通る |
-| 子は要素・`SERIES`・`PARALLEL` の呼び出しだけ | 裸の名前（`RUNG(A, COIL(Y))`）、`CONTACT(A) and B` や `CONTACT(A) or B` のような要素の後ろに続く式（`e066`）、カンマ忘れ（`CONTACT(A) CONTACT(B)`）、要素の中に書いた `RUNG` などの文マクロは PP91 `RUNGIEC LD: a child is not an element, SERIES or PARALLEL`（`e063`）。同じ行に PP52 や、`-Werror=undef` のときの PP54 も出る。ST モードでは、裸の名前は jiecc の構文エラー、演算子はエラーにならずに通り（lint の LN14 が検出する）、要素の中の文マクロは実行時フォールトになる |
-| 入れ子の深さは `RUNGIEC_NEST_MAX` 以下（既定 16）。LD モードでは `RUNGIEC_NEST_MAX` も 16 以下にする（生成した表の深さが 16 まで） | 深さの超過は PP91 `RUNGIEC LD: nesting exceeds 16`（`RUNGIEC_NEST_MAX` の値が入る。`e060`）。`RUNGIEC_NEST_MAX` が 17 以上なら PP91 `RUNGIEC LD: nest limit 17 exceeds 16, the depth of the generated LD tables`（`e064`）。ST モードの深さの超過は実行時フォールト（`f001`） |
-| 1 か所に合流する出力の数（`PARALLEL` の枝の出口、一般形のネットワークの 1 つの節点に入る `WIRE` の出口、一般形のネットワークの右レールにつなぐ節点の出口）は `RUNGIEC_LD_FANIN_MAX` 以下（既定 16、設定は 1〜32） | PP91 `RUNGIEC LD: too many parallel ends merge into one element; raise 2`（`RUNGIEC_LD_FANIN_MAX` の値が入る。`e061`）。設定が 1〜32 の外なら PP91 `RUNGIEC LD: merge limit 33 is out of range 1 to 32`（`e065`） |
+| ボックスの名前（インスタンス名、`FBT_*` の型名、関数名、`*_IN` の `pin`、`*_BOX` の `in_pin` と `out_pin`、`FUN_EXEC_RET` / `FUN_ENO_RET` の `dst`）を空にしない。呼び出しの引数は 32 個まで | PP91 `Rungiec LD: FB_EXEC has an empty name before its call arguments`（マクロの名前が入る）/ `Rungiec LD: FB_EXEC has more than 32 call arguments`。ST モードの `FB_EXEC()` は前処理を通る |
+| 子は要素・`SERIES`・`PARALLEL` の呼び出しだけ | 裸の名前（`RUNG(A, COIL(Y))`）、`CONTACT(A) and B` や `CONTACT(A) or B` のような要素の後ろに続く式（`e066`）、カンマ忘れ（`CONTACT(A) CONTACT(B)`）、要素の中に書いた `RUNG` などの文マクロは PP91 `Rungiec LD: a child is not an element, SERIES or PARALLEL`（`e063`）。同じ行に PP52 や、`-Werror=undef` のときの PP54 も出る。ST モードでは、裸の名前は jiecc の構文エラー、演算子はエラーにならずに通り（lint の LN14 が検出する）、要素の中の文マクロは実行時フォールトになる |
+| 入れ子の深さは `RUNGIEC_NEST_MAX` 以下（既定 16）。LD モードでは `RUNGIEC_NEST_MAX` も 16 以下にする（生成した表の深さが 16 まで） | 深さの超過は PP91 `Rungiec LD: nesting exceeds 16`（`RUNGIEC_NEST_MAX` の値が入る。`e060`）。`RUNGIEC_NEST_MAX` が 17 以上なら PP91 `Rungiec LD: nest limit 17 exceeds 16, the depth of the generated LD tables`（`e064`）。ST モードの深さの超過は実行時フォールト（`f001`） |
+| 1 か所に合流する出力の数（`PARALLEL` の枝の出口、一般形のネットワークの 1 つの節点に入る `WIRE` の出口、一般形のネットワークの右レールにつなぐ節点の出口）は `RUNGIEC_LD_FANIN_MAX` 以下（既定 16、設定は 1〜32） | PP91 `Rungiec LD: too many parallel ends merge into one element; raise 2`（`RUNGIEC_LD_FANIN_MAX` の値が入る。`e061`）。設定が 1〜32 の外なら PP91 `Rungiec LD: merge limit 33 is out of range 1 to 32`（`e065`） |
 | DSL を使う POU では、`RUNGIEC_VAR*()` の前と `END_RUNGIEC()` の後に文を書かない。その文は `{ld}` の外の ST の本文になる。1 つの POU に LD と ST の本文が混ざる XML を取り込めるツールは少ない | 前処理と jiecc は検出せず、LD と ST の本文が混ざった XML を出す。lint の LN24 が指摘する（ST モードでも指摘する） |
 | `RUNGIEC_VAR_NOEDGE()` の POU（FUNCTION・METHOD）にエッジ接点と遷移コイルを置かない | ST モードは jiecc の `UNDEFINED_SYMBOL`（`f002`）。LD モードは検出せず、`edge="rising"` などの XML を出す |
 | ST モードなら jiecc がエラーにする誤り（宣言していないオペランド `CONTACT(Strat)`、POU に無いラベルへの `JMP()`、型の不一致）を残さない。同じソースを ST モードでも変換するか `jiecc --run` で実行して確認する | jiecc は `{ld}` の本文を検査しないので、LD モードではエラーにならずに XML になる。ST モードでは jiecc のエラー（POU に無いラベルは `UNDEFINED_SYMBOL`。`f023`） |

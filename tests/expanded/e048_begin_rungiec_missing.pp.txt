@@ -1,1 +1,1 @@
-tests/e048_begin_rungiec_missing.iec:13.0: error: PP91: 'RUNGIEC BEGIN_RUNGIEC is missing before END_RUNGIEC'
+tests/e048_begin_rungiec_missing.iec:13.0: error: PP91: 'Rungiec BEGIN_RUNGIEC is missing before END_RUNGIEC'

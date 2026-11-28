@@ -1,4 +1,4 @@
-(* @expect pp-error PP91: .RUNGIEC empty element *)
+(* @expect pp-error PP91: .Rungiec empty element *)
 (* @cycles 1 *)
 (* Purpose: An empty child (trailing comma) is a preprocessing error. *)
 {#include 'rungiec.iec'}

@@ -1,4 +1,4 @@
-(* @expect pp-error PP91: .RUNGIEC BEGIN_MC has 0 elements *)
+(* @expect pp-error PP91: .Rungiec BEGIN_MC has 0 elements *)
 (* @cycles 1 *)
 (* Purpose: BEGIN_MC() with no condition is a preprocessing error (BEGIN_MC checks its own arity). *)
 {#include 'rungiec.iec'}

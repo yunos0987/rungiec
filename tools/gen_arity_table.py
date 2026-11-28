@@ -195,7 +195,7 @@ def generate_ld():
         for name in LD_BOXES:
             add("{#define _RUNGIEC_LD_EV%d__RUNGIEC_LD_%s_T(...) _RUNGIEC_LD_%s_E(_rungiec_ld_i%d, _rungiec_ld_o%d, "
                 "__VA_ARGS__)}" % (lv, name, name, lv, lv))
-        check = "__assert(%d < RUNGIEC_NEST_MAX, RUNGIEC LD: nesting exceeds RUNGIEC_NEST_MAX)" % lv
+        check = "__assert(%d < RUNGIEC_NEST_MAX, Rungiec LD: nesting exceeds RUNGIEC_NEST_MAX)" % lv
         if lv == LD_DEPTH_MAX:
             add("{#define _RUNGIEC_LD_EV%d__RUNGIEC_LD_SER_T(...) %s}" % (lv, check))
             add("{#define _RUNGIEC_LD_EV%d__RUNGIEC_LD_PAR_T(...) %s}" % (lv, check))

@@ -1,4 +1,4 @@
-"""Unit tests of the LD XML <-> RUNGIEC converter on small hand-made rungs.
+"""Unit tests of the LD XML <-> Rungiec converter on small hand-made rungs.
 
 Run from the repository root: python -m unittest discover -s tools/ld_xml -p "test_*.py" -v
 The xsd test needs lxml and the IEC 61131-10 XSD: the environment variable RUNGIEC_IEC10_XSD, else

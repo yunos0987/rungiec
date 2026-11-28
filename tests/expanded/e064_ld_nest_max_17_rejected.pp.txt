@@ -1,1 +1,3 @@
-rungiec_ld.iec:15.0: error: PP91: 'RUNGIEC LD: nest limit 17 exceeds 16, the depth of the generated LD tables'
+In file included from tests/e064_ld_nest_max_17_rejected.iec:6:
+In file included from rungiec.iec:168:
+rungiec_ld.iec:15.0: error: PP91: 'Rungiec LD: nest limit 17 exceeds 16, the depth of the generated LD tables'

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Test runner for RUNGIEC: lint, then jiepp expansion, jiecc --run and verdict for each test.
+"""Test runner for Rungiec: lint, then jiepp expansion, jiecc --run and verdict for each test.
 
 Usage (from the repository root):
     python tools/run_tests.py [--only GLOB] [--no-lint] [--lint-only] [--lint-selftest]
@@ -21,7 +21,7 @@ the test declares an instance of each of their function blocks ('<name>: <stem>;
 also converts every example with 'jiecc examples/<stem>.iec -I <root> -t <target> -o <xml>' for omron, keyence,
 codesys and mitsubishi (MAX_PARALLEL_JIECC at a time) and fails on a non-zero exit, an error or warning line, or an XML without
 <FunctionBlock name="<stem>">. For an example that uses JMP() or LABEL(), the conversions for omron, keyence and
-mitsubishi must instead fail with only the PP91 of rungiec.iec ('RUNGIEC JMP to <label> is not supported for the jiecc
+mitsubishi must instead fail with only the PP91 of rungiec.iec ('Rungiec JMP to <label> is not supported for the jiecc
 targets omron, keyence and mitsubishi', and the same for LABEL) and write no XML, and the XML for codesys must have
 'jmp <label>;' and no 'goto <label>;'. Each failed check is counted as a failure in the RESULT totals (an XML line
 reports the passed conversions).
@@ -38,7 +38,7 @@ tests/expanded/<stem>.ld.xml.new (ignored by Git); review it and rename it to <s
 IEC 61131-10 XSD (the environment variable RUNGIEC_IEC10_XSD, else tools/IEC61131_10_Ed1_0.xsd when it exists,
 README.md "ツールの入手"), each XML is validated against the XSD, except for the examples that use ST_EXEC
 (smcext:InlineST is not in the XSD); otherwise one 'XSD NOT RUN' line is printed and
-the check is not counted. (6) Round trip: tools/xml2rungiec.py converts the omron XML back to a RUNGIEC fragment; the
+the check is not counted. (6) Round trip: tools/xml2rungiec.py converts the omron XML back to a Rungiec fragment; the
 fragment (wrapped as tools/ld_xml_roundtrip.py does) and the example are expanded in the ST mode with jiepp and the
 ST after the init statements of BEGIN_RUNGIEC() up to the end of the POU must be the same without comments and
 with whitespace collapsed (and must have the work variables, so that two empty parts do not pass). The examples that
@@ -108,8 +108,8 @@ from ld_xml.omron_reader import NS as IEC10_NS, XSI_TYPE  # noqa: E402
 DEFAULT_JIEPP = os.path.join(ROOT, "tools", "jiepp")
 DEFAULT_JIECC = os.path.join(ROOT, "tools", "jiecc")
 DEFAULT_JIECUNIT = os.path.join(ROOT, "vendor", "jiecunit")
-# The oldest tools RUNGIEC works with: rungiec.iec needs the && / || / ! of jiepp 1.4.0, jiecc preprocesses as the
-# jiepp of its release (Jiecc 9.4.0 has jiepp 1.4.0), and jiecunit v8.0.0 needs Jiecc 9.4.0. With older tools every
+# The oldest tools Rungiec works with: rungiec.iec needs the && / || / ! of jiepp 1.4.0, jiecc preprocesses as the
+# jiepp of its release (Jiecc 9.4.0 has jiepp 1.4.0), and jiecunit v8.2.0 needs Jiecc 9.4.0. With older tools every
 # test would fail on its own; the runner stops at the start instead.
 MIN_JIEPP = (1, 4, 0)
 MIN_JIECC = (9, 4, 0)
@@ -154,7 +154,7 @@ JUMP_KEYWORDS = {"codesys": "jmp"}
 # rungiec_st.iec, checked by rungiec.iec).
 # The conversion of an example that uses them must fail with only these diagnostics and write no XML.
 NO_JUMP_TARGETS = ("omron", "keyence", "mitsubishi")
-NO_JUMP_RE = re.compile(r"error: PP91: 'RUNGIEC (?:JMP to|LABEL) \w+ is not supported for the jiecc targets omron, "
+NO_JUMP_RE = re.compile(r"error: PP91: 'Rungiec (?:JMP to|LABEL) \w+ is not supported for the jiecc targets omron, "
                         r"keyence and mitsubishi'")
 # LD mode (docs/DESIGN.md D43): -D RUNGIEC_LD selects the LD mode of rungiec.iec; -P and -nC keep the line markers and
 # the comments of jiepp out of the ld body, where they would break the XML.
@@ -442,7 +442,7 @@ def convert_example(jiecc, path, stem, target, xml_path):
     if target in NO_JUMP_TARGETS and (uses_jmp or re.search(r"\bLABEL\s*\(", code)):
         diag = [ln for ln in text.split("\n") if DIAG_RE.search(ln)]
         if rc == 0 or not diag or not all(NO_JUMP_RE.search(ln) for ln in diag):
-            return ("the example uses JMP() or LABEL(), so -t %s must fail with only the PP91 'RUNGIEC JMP to ... is "
+            return ("the example uses JMP() or LABEL(), so -t %s must fail with only the PP91 'Rungiec JMP to ... is "
                     "not supported ...' (rc=%d): %s" % (target, rc, text[:300]))
         if os.path.isfile(xml_path):
             return "jiecc failed but wrote an XML"
@@ -791,11 +791,11 @@ def main():
         version = tool_version(exe, name)
         need = "%s %d.%d.%d" % ((name,) + minimum)
         if version is None:
-            print("ERROR: '%s --version' does not print '%s X.Y.Z' on its first line (RUNGIEC needs %s or later)"
+            print("ERROR: '%s --version' does not print '%s X.Y.Z' on its first line (Rungiec needs %s or later)"
                   % (exe, name, need))
             return 2
         if version < minimum:
-            print("ERROR: %s %d.%d.%d is too old: RUNGIEC needs %s or later (see the tools section of README.md)"
+            print("ERROR: %s %d.%d.%d is too old: Rungiec needs %s or later (see the tools section of README.md)"
                   % ((name,) + version + (need,)))
             return 2
 

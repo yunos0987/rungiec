@@ -1,14 +1,14 @@
-# RUNGIEC
+# Rungiec
 
 [![CI](https://github.com/yunos0987/rungiec/actions/workflows/ci.yml/badge.svg)](https://github.com/yunos0987/rungiec/actions/workflows/ci.yml)
 
-![RUNGIEC: a ladder diagram, the RUNGIEC code that writes it, and the ST and the LD XML generated from the same code](docs/images/rungiec-overview.svg)
+![Rungiec: a ladder diagram, the Rungiec code that writes it, and the ST and the LD XML generated from the same code](docs/images/rungiec-overview.svg)
 
-IEC 61131-3 のラダー図 (LD) を ST 言語に展開する DSL。同じソースから、IEC 61131-10 の LD XML（ラダー図を XML で表したもの）も作れる。名前は RUNGIEC。展開には jiepp（IEC 61131-3 向けのプリプロセッサ。https://github.com/yunos0987/jiepp ）を使う。
+IEC 61131-3 のラダー図 (LD) を ST 言語に展開する DSL。同じソースから、IEC 61131-10 の LD XML（ラダー図を XML で表したもの）も作れる。名前は Rungiec。展開には jiepp（IEC 61131-3 向けのプリプロセッサ。https://github.com/yunos0987/jiepp ）を使う。
 
-RUNGIEC lets you write IEC 61131-3 ladder diagrams (LD) as text with jiepp macros and expands them to plain IEC 61131-3 Structured Text (ST).
+Rungiec lets you write IEC 61131-3 ladder diagrams (LD) as text with jiepp macros and expands them to plain IEC 61131-3 Structured Text (ST).
 The same source can also be written out as the IEC 61131-10 LD XML of the ladder (the LD mode).
-RUNGIEC is checked only with jiepp 1.4.0, Jiecc 9.4.0 and Jiecc 9.6.0 (the expanded ST is run with `jiecc --run`); both modes need jiepp 1.4.0 and Jiecc 9.4.0 or later (an older jiepp stops at the conditions of `rungiec.iec` with preprocessing errors).
+Rungiec is checked only with jiepp 1.4.0 and 1.6.0, and Jiecc 9.4.0, 9.6.0 and 9.8.0 (the expanded ST is run with `jiecc --run`); both modes need jiepp 1.4.0 and Jiecc 9.4.0 or later (an older jiepp stops at the conditions of `rungiec.iec` with preprocessing errors).
 The documents are written in Japanese.
 
 ## 目次
@@ -27,7 +27,7 @@ The documents are written in Japanese.
 
 ラダー図 (LD) を、IEC 61131-3 のソースの中にテキスト（jiepp マクロ）で書けるようにする DSL。ラダーがテキストになるので、ST のソースと同じように差分を取り、レビューし、Git で版を管理できる。jiepp で展開すると通常の ST になる。
 
-ST モード（下の「2 つのモード」）の動作を確認しているのは jiepp 1.4.0 と、Jiecc 9.4.0・Jiecc 9.6.0 だけ（jiepp で展開した ST を Jiecc 9.4.0 と 9.6.0 のインタプリタ `jiecc --run` で実行して確認し、例題は jiecc で XML に変換できることも確認する）。展開後の ST の文は POU の本体に直接並ぶ（`{st}` / `{end}` で囲まない。Jiecc 9.4.0 と 9.6.0 はこの形を読む）。ほかのツールや処理系で展開後の ST を使えるかは確認していない。各社のツールに取り込むときは、jiecc で IEC 61131-10 XML に変換できる（jiecc は必須ではない。例題 `automatic_door` の LD モードの XML を 1 つのツールで読み込めることを確認した。ほかの例題とツールは確認していない）。jiepp と jiecc は下の「この README に出てくるツール」で説明する。
+ST モード（下の「2 つのモード」）の動作を確認しているのは jiepp 1.4.0・1.6.0 と、Jiecc 9.4.0・Jiecc 9.6.0・Jiecc 9.8.0 だけ（jiepp で展開した ST を Jiecc 9.4.0・9.6.0・9.8.0 のインタプリタ `jiecc --run` で実行して確認し、例題は jiecc で XML に変換できることも確認する）。展開後の ST の文は POU の本体に直接並ぶ（`{st}` / `{end}` で囲まない。Jiecc 9.4.0・9.6.0・9.8.0 はこの形を読む）。ほかのツールや処理系で展開後の ST を使えるかは確認していない。各社のツールに取り込むときは、jiecc で IEC 61131-10 XML に変換できる（jiecc は必須ではない。例題 `automatic_door` の LD モードの XML を 1 つのツールで読み込めることを確認した。ほかの例題とツールは確認していない）。jiepp と jiecc は下の「この README に出てくるツール」で説明する。
 
 - ネットワーク (`RUNG`)・直列 (`SERIES`)・並列 (`PARALLEL`)・各種接点・コイル・関数/FB 呼び出し・インライン ST (`ST_EXEC`)・実行制御 (`BEGIN_MC(条件...)` / `END_MC()` / `RETURN()` / `JMP()` / `LABEL()`) をマクロで書く
 - 直並列で書けない回路（ブリッジ回路など）は、節点と配線で書く一般形のネットワーク（`BEGIN_NET` / `WIRE` / `END_NET`）で書く
@@ -36,7 +36,7 @@ ST モード（下の「2 つのモード」）の動作を確認しているの
 
 この README に出てくるツール:
 
-- jiepp: IEC 61131-3 向けのプリプロセッサ。`{#define}` / `{#include}` / `{#if}` などのディレクティブを処理する。RUNGIEC を使うのに必要なのはこれだけ。https://github.com/yunos0987/jiepp （Windows と Linux の実行ファイルは https://github.com/yunos0987/jiepp/releases ）
+- jiepp: IEC 61131-3 向けのプリプロセッサ。`{#define}` / `{#include}` / `{#if}` などのディレクティブを処理する。Rungiec を使うのに必要なのはこれだけ。https://github.com/yunos0987/jiepp （Windows と Linux の実行ファイルは https://github.com/yunos0987/jiepp/releases ）
 - jiecc: IEC 61131-3 のテキストと IEC 61131-10 XML を相互に変換する無料のコマンドラインツール。IEC 61131-10 は PLC のプログラムを XML でやり取りするための規格。ST をインタプリタで実行する jier（`jiecc --run`）も含み、配布アーカイブには jiepp も入っている。利用者には必須ではなく、このリポジトリのテストの実行に必要である。https://www.graviness.com/iec_61131-3/jiecc.html
 - jiecunit: IEC 61131-3 のテキストで書く単体テストの枠組み。このリポジトリのテストが git submodule として使う。https://github.com/yunos0987/jiecunit
 
@@ -44,7 +44,7 @@ ST モード（下の「2 つのモード」）の動作を確認しているの
 
 ```mermaid
 flowchart LR
-  SRC["利用者の .iec（ラダーを RUNGIEC のマクロで書く）"] --> PP["jiepp"]
+  SRC["利用者の .iec（ラダーを Rungiec のマクロで書く）"] --> PP["jiepp"]
   LIB["rungiec.iec（入口。末尾でモードの本体 rungiec_st.iec か rungiec_ld.iec を include する）"] -->|"include"| PP
   PP --> ST["IEC 61131-3 の ST"]
   ST -.->|"未確認"| USE["ST を扱うツール・処理系"]
@@ -66,7 +66,7 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  SRC["利用者の .iec（ラダーを RUNGIEC のマクロで書く）"] --> ST["ST モード"]
+  SRC["利用者の .iec（ラダーを Rungiec のマクロで書く）"] --> ST["ST モード"]
   SRC -->|"-D RUNGIEC_LD"| LD["LD モード"]
   ST --> STB["POU の本体の ST の文"]
   LD --> LDB["LD XML の Rung の並び"]
@@ -91,22 +91,22 @@ tools\jiecc.exe examples/self_hold.iec -I . -D RUNGIEC_LD -P -nC -t omron -o sel
 
 ## 必要なツール
 
-RUNGIEC を使うのに必要なのは jiepp だけ（入手は下の「ツールの入手」）。jiecc は不要だが、各社のツールへ取り込むときは jiecc の IEC 61131-10 XML への変換が使える（例題は[`docs/EXAMPLES.md` の「例題」](docs/EXAMPLES.md#例題)のコマンドで変換できる。`JMP()` / `LABEL()` を使うプログラムは `-t omron` / `-t keyence` / `-t mitsubishi` では前処理エラーになり、変換できない）。このリポジトリのテストは jiecc のインタプリタ（jier。`jiecc --run`）で実行するので、テストを実行するには jiecc も必要である。
+Rungiec を使うのに必要なのは jiepp だけ（入手は下の「ツールの入手」）。jiecc は不要だが、各社のツールへ取り込むときは jiecc の IEC 61131-10 XML への変換が使える（例題は[`docs/EXAMPLES.md` の「例題」](docs/EXAMPLES.md#例題)のコマンドで変換できる。`JMP()` / `LABEL()` を使うプログラムは `-t omron` / `-t keyence` / `-t mitsubishi` では前処理エラーになり、変換できない）。このリポジトリのテストは jiecc のインタプリタ（jier。`jiecc --run`）で実行するので、テストを実行するには jiecc も必要である。
 
 | ツール | 用途 | 版とパス |
 |---|---|---|
 | jiepp | 展開（必須） | jiepp 1.4.0。Windows は `tools/jiepp.exe`、Linux は `tools/jiepp`（`__has_builtin` と `-Werror=undef` と `__nosplit` のある版。どちらのモードにもこの版が必要） |
-| jiecc | テストの実行、XML への変換 | Jiecc 9.4.0 以上（9.4.0 と 9.6.0 で確認）。Windows は `tools/jiecc.exe`、Linux は `tools/jiecc` |
+| jiecc | テストの実行、XML への変換 | Jiecc 9.4.0 以上（9.4.0・9.6.0・9.8.0 で確認）。Windows は `tools/jiecc.exe`、Linux は `tools/jiecc` |
 | Python | テストランナー、lint、表の生成（`tools/*.py`） | 3.7 以上（標準ライブラリのみ。XSD の検査にだけ lxml が使え、無ければその検査を飛ばす） |
 | IEC 61131-10 の XSD | テストの XSD の検査（任意） | `tools/IEC61131_10_Ed1_0.xsd`（PLCopen の配布物。Git では追跡しない。入手は下の「ツールの入手」） |
 
 テストを実行するときは、2 つの実行ファイルをリポジトリの `tools/` に置く（Git では追跡しない）。テストランナーがツールを探す場所と、jiepp に付ける `-Werror=undef` は [`docs/TESTING.md` の「ツールの置き場所」](docs/TESTING.md#ツールの置き場所)にある。
 
-`rungiec.iec` は jiepp のビルトイン（`__assert`、名前付きカウンタ、`__nosplit`）を使い、無い jiepp では前処理エラー PP91（jiepp の診断の番号。RUNGIEC の検査に外れると出る）になる。`tools/` には上の表の版を置く。
+`rungiec.iec` は jiepp のビルトイン（`__assert`、名前付きカウンタ、`__nosplit`）を使い、無い jiepp では前処理エラー PP91（jiepp の診断の番号。Rungiec の検査に外れると出る）になる。`tools/` には上の表の版を置く。
 
-LD モードは、さらに jiepp のビルトイン `__xmlattr` / `__xmltext`（XML の属性値と本文のエスケープ）と `__arg_lhs` / `__arg_rhs` / `__arg_dir`（`IN := Start` のような引数の分解）を使う。この 5 つは jiepp 1.4.0（と Jiecc 9.4.0 の配布アーカイブの jiepp）にある。この 5 つが無い（または無効にした）jiepp では、LD モードの変換は `rungiec.iec` のエラー PP91 `RUNGIEC LD mode needs a jiepp with the XML and argument built-ins; use the jiepp version named in README.md` になる。jiepp 1.4.0 より古い jiepp では、どちらのモードも展開できない（`rungiec.iec` の条件式の `&&` / `||` / `!` が前処理エラー PP51 になる）。
+LD モードは、さらに jiepp のビルトイン `__xmlattr` / `__xmltext`（XML の属性値と本文のエスケープ）と `__arg_lhs` / `__arg_rhs` / `__arg_dir`（`IN := Start` のような引数の分解）を使う。この 5 つは jiepp 1.4.0（と Jiecc 9.4.0 の配布アーカイブの jiepp）にある。この 5 つが無い（または無効にした）jiepp では、LD モードの変換は `rungiec.iec` のエラー PP91 `Rungiec LD mode needs a jiepp with the XML and argument built-ins; use the jiepp version named in README.md` になる。jiepp 1.4.0 より古い jiepp では、どちらのモードも展開できない（`rungiec.iec` の条件式の `&&` / `||` / `!` が前処理エラー PP51 になる）。
 
-どちらのモードも Jiecc 9.4.0 が必要である。jiecc の前処理は同じ版の jiepp と同じで、Jiecc 9.4.0 の前処理は jiepp 1.4.0 である（jiecc が定義する `_JIEPP_FULL_VER` が 10400）。上の条件式の `&&` / `||` / `!` にこの版が要る。テストの枠組み jiecunit v8.0.0 も Jiecc 9.4.0 を要る。それより古い jiecc では、変換と実行が `rungiec.iec` のエラー PP91 `RUNGIEC needs Jiecc 9.4.0 or later` になる（jiecc が定義する版の macro で確認する。jiepp だけで展開するときは確認しない。Jiecc 9.2.0 では、その前後に条件式の PP51 / PP52 も並ぶ）。
+どちらのモードも Jiecc 9.4.0 が必要である。jiecc の前処理は同じ版の jiepp と同じで、Jiecc 9.4.0 の前処理は jiepp 1.4.0 である（jiecc が定義する `_JIEPP_FULL_VER` が 10400）。上の条件式の `&&` / `||` / `!` にこの版が要る。テストの枠組み jiecunit v8.2.0 も Jiecc 9.4.0 を要る。それより古い jiecc では、変換と実行が `rungiec.iec` のエラー PP91 `Rungiec needs Jiecc 9.4.0 or later` になる（jiecc が定義する版の macro で確認する。jiepp だけで展開するときは確認しない。Jiecc 9.2.0 では、その前後に条件式の PP51 / PP52 も並ぶ）。
 
 ### ツールの入手
 
@@ -259,7 +259,7 @@ flowchart LR
 
 | 文書 | 内容 | 読む人 |
 |---|---|---|
-| [`docs/GUIDE.md`](docs/GUIDE.md) | 書き方の規則、長いラングの書式、使い方の注意、LD モードの使い方と制約、未対応の機能と代わりの書き方 | RUNGIEC でラダーを書く人 |
+| [`docs/GUIDE.md`](docs/GUIDE.md) | 書き方の規則、長いラングの書式、使い方の注意、LD モードの使い方と制約、未対応の機能と代わりの書き方 | Rungiec でラダーを書く人 |
 | [`docs/REFERENCE.md`](docs/REFERENCE.md) | 公開マクロの仕様（正本）、LD モードの XML の形、意味論、設定パラメータ、上限とエラー、IEC との差異、バージョン、予約名と共有資源 | マクロの動作を調べる人 |
 | [`docs/EXAMPLES.md`](docs/EXAMPLES.md) | DSL → 展開後 ST → 実行結果の例、例題の一覧と各例題のラダー、XML への変換 | 例から始める人 |
 | [`docs/TESTING.md`](docs/TESTING.md) | テストと lint の実行のしかた、判定の決まり、LD モードの変換の検査、CI | このリポジトリを開発する人 |
@@ -303,12 +303,12 @@ flowchart TD
 | `docs/` | 文書（`GUIDE.md` / `REFERENCE.md` / `EXAMPLES.md` / `TESTING.md` / `DESIGN.md`。内容は上の「文書」の表）と、`images/` の図 |
 | `tools/run_tests.py` / `tools/lint_rungiec.py` | テストランナーと lint |
 | `tools/gen_arity_table.py` | 項数表と節点表の生成。項数表（`_RUNGIEC_SERIES_N` / `_RUNGIEC_PARALLEL_N`）は引数なし、節点表（`_RUNGIEC_IS_NODE_<K>0`、K = 0〜64）は `--nodes`、`rungiec_ld.iec` の生成部分は `--ld` で出力する。`--check` で項数表と `rungiec_st.iec`、節点表と `rungiec.iec`、生成部分と `rungiec_ld.iec` の一致を検査（開発者向け） |
-| `tools/xml2rungiec.py` / `tools/rungiec2xml.py` | ラダー図の XML と RUNGIEC の変換器。`xml2rungiec.py` は IEC 61131-10 の XML（プログラムを XML で交換する規格。Omron の Sysmac Studio（https://www.ia.omron.com/sysmac/ ）の書き出しも読める）のラダー図を RUNGIEC の断片（`.iec`）にし、`rungiec2xml.py` は断片を標準の IEC 61131-10 の LD XML に戻す。ラングごとに前のコメントとしてラダー図のアスキーアートを付ける。変換できないラングは `(* @skipped N 理由 *)` のコメントを残して数える。ジャンプは `JMP()` / `LABEL()` になり、`jiecc -t omron` / `-t keyence` / `-t mitsubishi` では前処理エラー PP91 になる（この変換器の標準 XML の書き出しは jiecc を使わない）。使い方は各ファイルの先頭の説明（開発者向け） |
-| `tools/ld_xml_roundtrip.py` | XML → RUNGIEC → 標準 XML の往復と検査（XSD、ラング数、比較、jiepp での展開と lint）。`docs/TESTING.md` の「LD XML 変換器のテスト」（開発者向け） |
+| `tools/xml2rungiec.py` / `tools/rungiec2xml.py` | ラダー図の XML と Rungiec の変換器。`xml2rungiec.py` は IEC 61131-10 の XML（プログラムを XML で交換する規格。Omron の Sysmac Studio（https://www.ia.omron.com/sysmac/ ）の書き出しも読める）のラダー図を Rungiec の断片（`.iec`）にし、`rungiec2xml.py` は断片を標準の IEC 61131-10 の LD XML に戻す。ラングごとに前のコメントとしてラダー図のアスキーアートを付ける。変換できないラングは `(* @skipped N 理由 *)` のコメントを残して数える。ジャンプは `JMP()` / `LABEL()` になり、`jiecc -t omron` / `-t keyence` / `-t mitsubishi` では前処理エラー PP91 になる（この変換器の標準 XML の書き出しは jiecc を使わない）。使い方は各ファイルの先頭の説明（開発者向け） |
+| `tools/ld_xml_roundtrip.py` | XML → Rungiec → 標準 XML の往復と検査（XSD、ラング数、比較、jiepp での展開と lint）。`docs/TESTING.md` の「LD XML 変換器のテスト」（開発者向け） |
 | `tools/ld_xml/` | 変換器の本体（Python のパッケージ）と単体テスト（`test_ld_xml.py`） |
 | `tests/` | テスト、`tests/support/t_jiecunit.iec` は jiecunit を使うテスト（t / x）の補助（`T_BEGIN()` / `T_EXPECT_IDLE()`）、`tests/support/t_stdfb.iec` は標準タイマ（`TON` / `TOF` / `TP`）と積算タイマ（`TONR`）の決定論的な代用品（1 回の呼び出しが 100 ms。include の前に `T_STDFB_STEP` を定義すると変えられる。カウンタとエッジは jiecc の組み込みを使う） |
 | `examples/` | 例題（利用者が書くコードだけ。1 本が同名の FUNCTION_BLOCK 1 つ。確認は `tests/x_*.iec`） |
-| `vendor/jiecunit` | jiecunit（git submodule、v8.0.0）。t / x のテストが使う |
+| `vendor/jiecunit` | jiecunit（git submodule、v8.2.0）。t / x のテストが使う |
 | `AGENTS.md` | マクロの記述規則とテストの書き方（AI と人の開発者が従う） |
 | `CHANGELOG.md` / `CONTRIBUTING.md` / `SECURITY.md` | 変更履歴、開発への参加の手引き、脆弱性の報告方法 |
 | `.github/` | CI（`workflows/ci.yml`）と Dependabot の設定 |

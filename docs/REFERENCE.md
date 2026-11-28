@@ -1,12 +1,12 @@
-# RUNGIEC の仕様
+# Rungiec の仕様
 
-RUNGIEC の公開マクロの形と意味、LD モードで出す XML の形、意味論、設定パラメータ、上限とエラー、IEC との差異、バージョン、予約名をまとめる。
+Rungiec の公開マクロの形と意味、LD モードで出す XML の形、意味論、設定パラメータ、上限とエラー、IEC との差異、バージョン、予約名をまとめる。
 
 この文書に出てくるツール（jiepp: プリプロセッサ、jiecc: IEC 61131-10 XML への変換と `jiecc --run` での ST の実行）は [README の「目的」](../README.md#目的)で説明する。
 
 この文書に出てくる番号と記号:
 
-- `PPnn`（`PP54`、`PP91` など）: jiepp の診断の番号。RUNGIEC の前処理の検査に外れると PP91 になる。
+- `PPnn`（`PP54`、`PP91` など）: jiepp の診断の番号。Rungiec の前処理の検査に外れると PP91 になる。
 - `LNnn`（`LN10` など）: このリポジトリの lint（`tools/lint_rungiec.py`。前処理と jiecc でエラーにならない書き間違いを検査する）の規則の番号。
 - `t001`、`e048`、`f007` などの括弧書き: その動作を確認するテストの名前（`tests/` のファイル。接頭辞は `t` 成功、`e` 前処理エラー、`f` jiecc 段階のエラー、`r` 展開されずに残る、`x` 例題の確認）。
 
@@ -76,9 +76,9 @@ flowchart TD
 
 - LD モード（「LD モード」）では、`RUNGIEC_VAR*()` は何も出さず、`BEGIN_RUNGIEC()` は初期化文の代わりに `{ld}` を、`END_RUNGIEC()` は `{end}` を出す。前処理の検査は両モードで同じ。
 - `RUNGIEC_VAR()` の付け忘れは作業変数が未定義で jiecc の `UNDEFINED_SYMBOL`（`f012`）。`BEGIN_RUNGIEC()` との間にはコメントのほかに何も書かない（lint の LN16 が検査する）。利用者が `Rungiec*` の名前を宣言すると `DUPLICATE_SYMBOL` になる。
-- `BEGIN_RUNGIEC()` の付け忘れは `END_RUNGIEC()` の PP91 `RUNGIEC BEGIN_RUNGIEC is missing before END_RUNGIEC`（`e048`）、2 回書くと 2 つ目の PP91 `RUNGIEC END_RUNGIEC is missing before BEGIN_RUNGIEC`（`e047`）。
+- `BEGIN_RUNGIEC()` の付け忘れは `END_RUNGIEC()` の PP91 `Rungiec BEGIN_RUNGIEC is missing before END_RUNGIEC`（`e048`）、2 回書くと 2 つ目の PP91 `Rungiec END_RUNGIEC is missing before BEGIN_RUNGIEC`（`e047`）。
 - 文は POU の本体に直接書く。DSL を使う POU には `{st}` / `{end}` を書かない（lint の LN16 が指摘する）。`RUNGIEC_VAR*()` と `BEGIN_RUNGIEC()` の間に `{st}` を書くと、閉じないブロックになり jiecc の構文エラー `INVALID_SYNTAX_FOR_CODEBLOCK`（`f017`）。DSL を使う POU には、`RUNGIEC_VAR*()` の前や `END_RUNGIEC()` の後に利用者の文を置かない（1 つの POU は 1 つの言語。lint の LN24）。ラングの中の ST は `ST_EXEC` に書く。
-- `END_RUNGIEC()` は ST を出さない。付け忘れは、次の POU の `BEGIN_RUNGIEC()` が PP91 `RUNGIEC END_RUNGIEC is missing before BEGIN_RUNGIEC` にする（一般形のネットワークや MC 領域も開いたままなら `RUNGIEC END_NET and END_RUNGIEC are missing before the next BEGIN_RUNGIEC` なども出る。`e044`、`e045`）。ファイルの最後の POU で忘れると、前処理と jiecc はエラーにせず（その POU の一般形のネットワークと MC 領域の閉じ忘れも検査されない）、lint の LN16 が指摘する。`-D RUNGIEC_LD` で変換すると、閉じない `{ld}` で jiecc の構文エラー `INVALID_SYNTAX_FOR_CODEBLOCK` になる。次の POU が DSL を使わない場合、次の POU も `BEGIN_RUNGIEC()` を忘れた場合などは前処理では検出しない。
+- `END_RUNGIEC()` は ST を出さない。付け忘れは、次の POU の `BEGIN_RUNGIEC()` が PP91 `Rungiec END_RUNGIEC is missing before BEGIN_RUNGIEC` にする（一般形のネットワークや MC 領域も開いたままなら `Rungiec END_NET and END_RUNGIEC are missing before the next BEGIN_RUNGIEC` なども出る。`e044`、`e045`）。ファイルの最後の POU で忘れると、前処理と jiecc はエラーにせず（その POU の一般形のネットワークと MC 領域の閉じ忘れも検査されない）、lint の LN16 が指摘する。`-D RUNGIEC_LD` で変換すると、閉じない `{ld}` で jiecc の構文エラー `INVALID_SYNTAX_FOR_CODEBLOCK` になる。次の POU が DSL を使わない場合、次の POU も `BEGIN_RUNGIEC()` を忘れた場合などは前処理では検出しない。
 - 各社のラダーの END 命令に当たる要素は無い。スキャンの終わりは POU の終わりで、`END_RUNGIEC()` が END の位置に当たる。プログラムの末尾に書く三菱 MELSEC の `END`（SH-081266ENG p.207〜209）、キーエンス KV の `END` / `ENDH`（Visual KV のマニュアル 96M0366 p.3-94。KV-8000 などは未確認）、オムロン CS/CJ/CP の `END(001)`（W474 p.97）がこれに当たる。三菱の `FEND` の後ろに置くサブルーチンは、別の FUNCTION・FUNCTION_BLOCK に書く。オムロン NJ/NX（Sysmac Studio）と CODESYS には末尾に書く END が無く、POU は最後のネットワークで終わる。スキャンを途中で打ち切るとき（三菱の `FEND`、オムロン NJ/NX の `End`（W502 p.2-74）、CODESYS の `RETURN`、Rockwell の `TND`）は `RETURN()` を使う（「実行制御」）。POU の最後へ飛ぶときは、`END_RUNGIEC()` の直前に `LABEL()` を書く。
 - `BEGIN_RUNGIEC()` を `if` などの中に書かない。通らない枝では初期化文が走らず、最初のネットワークで `InterpreterFault: array index 0 out of bounds` になる。
 - 注意: FUNCTION で `RUNGIEC_VAR()` または `RUNGIEC_VAR_TEMP()` を使っても、エッジ接点は検出されず、前値が呼び出しごとに消えるのでエラーにならずにレベル接点として動く。FUNCTION では必ず `RUNGIEC_VAR_NOEDGE()` を使う。
@@ -152,7 +152,7 @@ END_NET()
 - `WIRE(from, to, c1, …)` は、節点 `from` のパワーから要素を直列に評価し、結果を節点 `to` に OR で合流させる。要素は 1 個以上で、中に `SERIES` / `PARALLEL` を置ける。
 - 節点の値は、その節点に入る `WIRE` の出力の OR。パワーは左から右へ一方向に流れる（`from` から `to` へ）。
 - 節点番号の規則（4 つ）:
-  - 節点番号は 0〜64 の整数リテラルで、0 以上 `RUNGIEC_NODE_MAX`（既定 16、最大 64）以下。`from < to`。変数や式（`K`、`1 + 1`、`1 + K`）は PP91 `RUNGIEC WIRE from node K is not an integer literal from 0 to 64`（`e041`、`e042`、`e046`）。`{#define N 3}` のようなマクロは引数が先に展開されるので結果的に通るが、保証しない。
+  - 節点番号は 0〜64 の整数リテラルで、0 以上 `RUNGIEC_NODE_MAX`（既定 16、最大 64）以下。`from < to`。変数や式（`K`、`1 + 1`、`1 + K`）は PP91 `Rungiec WIRE from node K is not an integer literal from 0 to 64`（`e041`、`e042`、`e046`）。`{#define N 3}` のようなマクロは引数が先に展開されるので結果的に通るが、保証しない。
   - `to` は直前の `WIRE` の `to` 以上（`BEGIN_NET()` の直後は 0 と比べる）。
   - 番号は飛ばしてよい。
   - どの `WIRE` も書かない節点（節点 0 を除く）は FALSE。`BEGIN_NET()` が一般形のネットワークごと・スキャンごとに節点 1 以上を FALSE にする。
@@ -437,7 +437,7 @@ RUNG(CONTACT(En), ST_EXEC(Over := Pos > Lim;), CONTACT(Over), COIL(Y))
 - `RUNG` / `SERIES` / `PARALLEL` / `WIRE` / `BEGIN_MC` の子のどこにでも置ける。
 - 文の結果は後段のパワーにしない。後段に渡すときは変数に入れ、次の接点で読む（上の 2 つ目の例。`tests/t098_st_exec_result_contact.iec`）。
 - 文の中の裸のカンマはそのまま書ける（`ST_EXEC(case N of 1, 2: K := 1; 3..4, 6: K := 2; end_case;)`。`tests/t099_st_exec_case_labels.iec`）。jiepp のビルトイン `__nosplit` が、文の中のカンマを外側のマクロの引数の区切りにしない。最上位の `RUNG` の先頭・途中・末尾、`PARALLEL` の中の `SERIES`、`PARALLEL` の直下、`WIRE`、`BEGIN_MC` の条件で確認した。
-- 最後の文の後の `;` は書いても書かなくてもよい。文と文の間の `;` は省けない（jiecc の `INVALID_SYNTAX`。`f022`）。`ST_EXEC()` は PP91 `RUNGIEC ST_EXEC has no statements`（`e049`）。
+- 最後の文の後の `;` は書いても書かなくてもよい。文と文の間の `;` は省けない（jiecc の `INVALID_SYNTAX`。`f022`）。`ST_EXEC()` は PP91 `Rungiec ST_EXEC has no statements`（`e049`）。
 - 文の中に書かないもの（コメント以外は lint の LN17、コメントは LN18 が検出する）:
   - DSL のマクロ。`RUNG` などの文マクロは実行時に `InterpreterFault: array index 0 out of bounds`（`f021`）。`COIL` などの要素、エッジ接点、遷移コイルは検出されずエラーにならずに通る（エッジ接点と遷移コイルはエッジのスロットを取り、文を実行しないスキャンは前値が更新されない）
   - `return`（`RETURN()` を使う）
@@ -488,7 +488,7 @@ END_MC()                                      --+    TRUE
 - `BEGIN_MC` と `END_MC()` は最上位に対で書く。入れ子にでき（`RUNGIEC_MC_MAX` 段まで。既定 15）、内側の領域の左レールは外側の左レールと内側の条件の AND になる。`END_MC()` は最も内側の領域だけを閉じる（`tests/t088_mc_nested.iec`）。`END_MC()` の後に別の `BEGIN_MC` で独立した領域を作れる（`tests/t048_mc_second_zone.iec`）。
 - 前処理が検査する（どれも PP91）: 入れ子が `RUNGIEC_MC_MAX` を超える（`e020`）、対の無い `END_MC()`（`e021`）、`END_RUNGIEC()` までに閉じていない（`e022`）、`END_RUNGIEC()` も忘れて次の POU の `BEGIN_RUNGIEC()` まで閉じていない（`e044`）、条件が 0 個（`e023`）、一般形のネットワークの中の `BEGIN_MC` / `END_MC`（`e024`、`e039`）。要素の中に書くと実行時フォールト（`f015`、`f018`）。
 - 利用者の `if` などで `BEGIN_MC` と `END_MC()` の片方だけを包まない。前処理と jiecc では検出されず、`END_MC()` が古い値で左レールを戻す（lint の LN21 が検出する）。
-- `RETURN()` は戻った時点で後ろの要素・ネットワークを警告なしに飛ばす。`RUNG` の途中や `PARALLEL` の枝の中には置かない（lint の LN13 が検出する）。`RUNG` か `WIRE` の最後の子に置く。`WIRE` に置くなら、その `WIRE` を `END_NET()` の直前の最後の `WIRE` にする（一般形のネットワークの前の `WIRE` は戻るスキャンでも実行される。後ろに `WIRE` があると PP91 `RUNGIEC WIRE after a WIRE that jumps or returns, write that WIRE last before END_NET`。`e058`）。
+- `RETURN()` は戻った時点で後ろの要素・ネットワークを警告なしに飛ばす。`RUNG` の途中や `PARALLEL` の枝の中には置かない（lint の LN13 が検出する）。`RUNG` か `WIRE` の最後の子に置く。`WIRE` に置くなら、その `WIRE` を `END_NET()` の直前の最後の `WIRE` にする（一般形のネットワークの前の `WIRE` は戻るスキャンでも実行される。後ろに `WIRE` があると PP91 `Rungiec WIRE after a WIRE that jumps or returns, write that WIRE last before END_NET`。`e058`）。
 - `BEGIN_RUNGIEC()` の初期化は左レールを TRUE に戻す。`RETURN()` で領域が開いたまま戻っても、次のスキャンには残らない。
 
 `RETURN()` の書き方（`examples/conditional_return.iec`）。`Maint` が ON のスキャンでは、このラングで POU から戻り、後ろのネットワークを実行しない:
@@ -523,7 +523,7 @@ RungiecVal := RungiecAcc; RungiecEn := RungiecIn; RungiecIn := RungiecStIn[Rungi
 Skip: RungiecStIn[1 - RungiecSp] := RungiecIn;
 ```
 
-ST のジャンプは jiecc の対象で変わる。`jiecc -t codesys` では `_CODESYS` が TRUE になり、`goto Skip;` が `jmp Skip;` になる（CODESYS の ST の書き方。ほかは同じ展開）。`jiecc -t omron` / `-t keyence` / `-t mitsubishi`（`_OMRON` / `_KEYENCE` / `_MITSUBISHI` が TRUE）では、`JMP()` と `LABEL()` が前処理エラーになり、XML を作らない（PP91 `RUNGIEC JMP to Skip is not supported for the jiecc targets omron, keyence and mitsubishi`、`LABEL` は `RUNGIEC LABEL Skip is not supported ...`。`e059`。各社のツールが展開後のジャンプを受け付けるかを確認していないため）。ほかの対象（`-t standard` / `-t phoenixcontact`）、`jiecc --run`、単体の jiepp では `goto`。CODESYS などのツールが展開後の `goto` / `jmp` とラベルを受け付けるかは確認していない（`docs/DESIGN.md` の V23）。
+ST のジャンプは jiecc の対象で変わる。`jiecc -t codesys` では `_CODESYS` が TRUE になり、`goto Skip;` が `jmp Skip;` になる（CODESYS の ST の書き方。ほかは同じ展開）。`jiecc -t omron` / `-t keyence` / `-t mitsubishi`（`_OMRON` / `_KEYENCE` / `_MITSUBISHI` が TRUE）では、`JMP()` と `LABEL()` が前処理エラーになり、XML を作らない（PP91 `Rungiec JMP to Skip is not supported for the jiecc targets omron, keyence and mitsubishi`、`LABEL` は `Rungiec LABEL Skip is not supported ...`。`e059`。各社のツールが展開後のジャンプを受け付けるかを確認していないため）。ほかの対象（`-t standard` / `-t phoenixcontact`）、`jiecc --run`、単体の jiepp では `goto`。CODESYS などのツールが展開後の `goto` / `jmp` とラベルを受け付けるかは確認していない（`docs/DESIGN.md` の V23）。
 
 ```mermaid
 flowchart TD
@@ -536,12 +536,12 @@ flowchart TD
   KG -.->|"取り込みは未確認"| VEN
 ```
 
-- `JMP()` と `LABEL()` は同じ MC 区間（`BEGIN_RUNGIEC()` / `BEGIN_MC` / `END_MC` で区切った範囲）に置く。間に `BEGIN_MC` / `END_MC` があると PP91（前向き `RUNGIEC JMP to L goes forward across BEGIN_MC or END_MC`、後ろ向き `RUNGIEC JMP to L goes back across BEGIN_MC or END_MC`。`e051`〜`e053`、`e056`）。OFF の MC 領域の中の `JMP()` はパワーが来ないので飛ばない。
-- `WIRE` の最後の子の `JMP()` は一般形のネットワークの外のラベルへ飛べる（`tests/t027_jump_wire_and_mc.iec`）。その `WIRE` は `END_NET()` の直前の最後の `WIRE` にする。一般形のネットワークの前の `WIRE` は飛ぶスキャンでも実行され、IEC 61131-3 のようにネットワークを評価し終えてから飛ぶ。後ろに `WIRE` があると、飛んだスキャンでその `WIRE` が実行されないので PP91 `RUNGIEC WIRE after a WIRE that jumps or returns, write that WIRE last before END_NET`（`e057`。lint の LN13 も検出する）。一般形のネットワークの中には `LABEL()` を書けない（PP91。`e055`）。
+- `JMP()` と `LABEL()` は同じ MC 区間（`BEGIN_RUNGIEC()` / `BEGIN_MC` / `END_MC` で区切った範囲）に置く。間に `BEGIN_MC` / `END_MC` があると PP91（前向き `Rungiec JMP to L goes forward across BEGIN_MC or END_MC`、後ろ向き `Rungiec JMP to L goes back across BEGIN_MC or END_MC`。`e051`〜`e053`、`e056`）。OFF の MC 領域の中の `JMP()` はパワーが来ないので飛ばない。
+- `WIRE` の最後の子の `JMP()` は一般形のネットワークの外のラベルへ飛べる（`tests/t027_jump_wire_and_mc.iec`）。その `WIRE` は `END_NET()` の直前の最後の `WIRE` にする。一般形のネットワークの前の `WIRE` は飛ぶスキャンでも実行され、IEC 61131-3 のようにネットワークを評価し終えてから飛ぶ。後ろに `WIRE` があると、飛んだスキャンでその `WIRE` が実行されないので PP91 `Rungiec WIRE after a WIRE that jumps or returns, write that WIRE last before END_NET`（`e057`。lint の LN13 も検出する）。一般形のネットワークの中には `LABEL()` を書けない（PP91。`e055`）。
 - `JMP()` を `RUNG` の途中、`PARALLEL` の枝の中、`BEGIN_MC` の条件に置くと、飛んだ時点で後ろの要素を警告なしに飛ばす（lint の LN13 が検出する）。
 - `LABEL()` は `BEGIN_RUNGIEC()` の直後、ネットワークの後（`END_NET()` の直後を含む）、`BEGIN_MC` / `END_MC()` の直後、ラベルの直後、`END_RUNGIEC()` の直前に書ける（`tests/t056_jump_label_positions.iec`、`tests/t029_jump_in_function_and_fb.iec`）。
 - 後ろ向きのジャンプ（`LABEL(L)` より後ろの `JMP(L)`）は、間のネットワークを同じスキャンの中で繰り返す（`tests/t019_jump_backward_loop.iec`）。条件が FALSE にならないとスキャンが終わらない（jiecc の `--max-cycles` でも止まらない）。間のネットワークは 1 スキャンに何回も評価されるので、エッジ接点と遷移コイルを置かない（lint の LN23 が検出する）。
-- ラベルは POU の中で 1 回（2 回は PP91 `RUNGIEC LABEL L is defined twice in this POU`。`e054`）。別の POU では同じ名前を使える。POU に無いラベルへの `JMP()` は jiecc の `UNDEFINED_SYMBOL`（`f023`）。`Rungiec` で始まるラベルは使わない（lint の LN22 が検出する）。
+- ラベルは POU の中で 1 回（2 回は PP91 `Rungiec LABEL L is defined twice in this POU`。`e054`）。別の POU では同じ名前を使える。POU に無いラベルへの `JMP()` は jiecc の `UNDEFINED_SYMBOL`（`f023`）。`Rungiec` で始まるラベルは使わない（lint の LN22 が検出する）。
 - ラベルの大文字小文字は `JMP()` と `LABEL()` でそろえる（jiecc は区別しないが、前処理の検査は区別する。lint の LN22 が検出する）。
 - 飛ばしたネットワークのコイルは前回の値のまま、エッジ接点と遷移コイルの前値は更新されない（`tests/t028_jump_edge_skipped.iec`。[「ジャンプ」](GUIDE.md#ジャンプ)）。
 
@@ -575,7 +575,7 @@ Omron NJ/NX シリーズの MC / MCR 命令（NJ/NX シリーズ 命令リファ
 
 違うところ:
 
-| 項目 | Omron NJ/NX | RUNGIEC |
+| 項目 | Omron NJ/NX | Rungiec |
 |---|---|---|
 | TOF | 入力 `In` が TRUE のときの動作になり、リセットされる（ET = 0、Q = TRUE）。Q を後段の Out に接続していれば Out には FALSE が入る | `FB_IN` / `FB_BOX` が入力 `IN` を FALSE にして呼ぶ。IEC の TOF なので、遅延が始まる。`FB_BOX` の後段は FALSE |
 | CTU / CTD / CTUD | 実行しない。カウント値を保持する | `FB_IN` が呼ぶ。`pin` に指定した入力（`CU` など）だけが FALSE になり、`CV` は保持される。ほかの入力（`CD`・`R`・`PV`）は利用者が渡した引数のままなので、`FB_IN(C1, CU, CD := X)` は X が TRUE なら OFF の領域でもカウントダウンする |
@@ -595,7 +595,7 @@ LD モードでは、公開マクロが ST の代わりに IEC 61131-10 の LD X
 
 - `RUNGIEC_LD` を 0 でない値で定義すると LD モード（`jiecc` / `jiepp` の `-D RUNGIEC_LD`、または `{#include 'rungiec.iec'}` の前の `{#define RUNGIEC_LD 1}`）。未定義か 0 なら ST モード。`rungiec.iec` は `{#if defined(RUNGIEC_LD) && RUNGIEC_LD}` で読むので、`-Werror=undef` でも未定義は PP54 にならない。
 - 入口 `rungiec.iec` は共通部（版、設定と範囲の検査、前処理の検査とトークン連結、節点表）を定義し、末尾でモードの本体を include する: LD モードなら `rungiec_ld.iec`、ST モードなら `rungiec_st.iec`。公開マクロは本体だけが定義する。利用者は `rungiec.iec` だけを include する（本体を直接 include すると `{#error}` の PP91。`e069`、`e070`）。
-- LD モードは jiepp のビルトイン `__xmlattr` / `__xmltext` / `__arg_lhs` / `__arg_rhs` / `__arg_dir` を `__has_builtin` で確認し、無ければ PP91 `RUNGIEC LD mode needs a jiepp with the XML and argument built-ins; use the jiepp version named in README.md`。
+- LD モードは jiepp のビルトイン `__xmlattr` / `__xmltext` / `__arg_lhs` / `__arg_rhs` / `__arg_dir` を `__has_builtin` で確認し、無ければ PP91 `Rungiec LD mode needs a jiepp with the XML and argument built-ins; use the jiepp version named in README.md`。
 - 設定 `RUNGIEC_LD_FANIN_MAX`（「設定パラメータ」）は LD モードだけで使う。`RUNGIEC_NEST_MAX` は LD モードでは 16 以下。
 
 | マクロ | ST モード | LD モード |
@@ -885,41 +885,41 @@ include の前に `{#define}` するか、`-D` で指定する。両方を同時
 
 | 事象 | 検出時点 | 挙動 |
 |---|---|---|
-| `SERIES` / `PARALLEL` / `RUNG` / `WIRE` / `BEGIN_MC` の項数が 0、または `RUNGIEC_ARITY_MAX` 超え（33 以上を含む） | 前処理 | PP91 `RUNGIEC <名前> has N elements, allowed 1 to M`。終了コード 1、`.st` は作られない |
-| 空の子・末尾のカンマ（`RUNG(CONTACT(A), )`） | 前処理 | PP91 `RUNGIEC empty element, look for a doubled or trailing comma` |
+| `SERIES` / `PARALLEL` / `RUNG` / `WIRE` / `BEGIN_MC` の項数が 0、または `RUNGIEC_ARITY_MAX` 超え（33 以上を含む） | 前処理 | PP91 `Rungiec <名前> has N elements, allowed 1 to M`。終了コード 1、`.st` は作られない |
+| 空の子・末尾のカンマ（`RUNG(CONTACT(A), )`） | 前処理 | PP91 `Rungiec empty element, look for a doubled or trailing comma` |
 | `{#ignore PP91}` で項数エラーを抑制 | 前処理の後 | `_RUNGIEC_SERIES_0(` / `_RUNGIEC_SERIES_33(` が残り、テストランナーが残留として検出する |
 | 引数の数の誤り（`CONTACT(A, Y)`、`FB_IN(Tm)`、`FBT_BOX(Tm, TON, IN)`） | 前処理 | PP34 `'<名前>: expected N, got K'`（jiepp が出す） |
 | `FB_BOX` / `FBT_BOX` の `in_pin` / `out_pin` が BOOL のピンでない | ST モードは `jiecc --run` の実行前の型検査。LD モードはなし | ST モードは jiecc の `'type mismatch in __main__: expected TIME but got BOOL'; TYPE_ERROR`（`in_pin`。`f025` の形）/ `'operator AND in __main__: no applicable signature for (BOOL, TIME)'; TYPE_ERROR`（`out_pin`。`f026` の形）。XML への変換では検査しない。LD モードは jiecc が `{ld}` の本文を検査しないので XML が出る |
-| エッジ接点と遷移コイルが 1 つの POU で `RUNGIEC_EDGE_MAX` を超える | 前処理 | PP91 `RUNGIEC edge slot N exceeds M, ...` |
-| `RUNGIEC_ARITY_MAX` が 1〜32 の外 | 前処理 | PP91 `RUNGIEC arity limit N is out of range 1 to 32` |
-| `RUNGIEC_NEST_MAX` / `RUNGIEC_EDGE_MAX` / `RUNGIEC_NODE_MAX` / `RUNGIEC_MC_MAX` が 1 未満 | 前処理 | PP91 `RUNGIEC nest limit N ...` / `RUNGIEC edge slot count N ...` / `RUNGIEC node limit N ...` / `RUNGIEC MC nesting limit N ...`（どれも `must be an integer literal of 1 or more`） |
-| `RUNGIEC_NODE_MAX` が 64 を超える | 前処理 | PP91 `RUNGIEC node limit N exceeds 64, the largest node number of the node table`（`e043`） |
+| エッジ接点と遷移コイルが 1 つの POU で `RUNGIEC_EDGE_MAX` を超える | 前処理 | PP91 `Rungiec edge slot N exceeds M, ...` |
+| `RUNGIEC_ARITY_MAX` が 1〜32 の外 | 前処理 | PP91 `Rungiec arity limit N is out of range 1 to 32` |
+| `RUNGIEC_NEST_MAX` / `RUNGIEC_EDGE_MAX` / `RUNGIEC_NODE_MAX` / `RUNGIEC_MC_MAX` が 1 未満 | 前処理 | PP91 `Rungiec nest limit N ...` / `Rungiec edge slot count N ...` / `Rungiec node limit N ...` / `Rungiec MC nesting limit N ...`（どれも `must be an integer literal of 1 or more`） |
+| `RUNGIEC_NODE_MAX` が 64 を超える | 前処理 | PP91 `Rungiec node limit N exceeds 64, the largest node number of the node table`（`e043`） |
 | 設定に名前（変数・定数）を書く | 前処理（`-Werror=undef`）/ コンパイル | `-Werror=undef` では PP54。付けない jiepp では、名前だけなら PP91（0 と評価）、`K + 16` のような式は jiecc のエラー。整数リテラルだけの式は Jiecc 9.4.0 で正しく動く |
-| `__has_builtin` や `__nosplit` の無い jiepp、`__assert` / `__counter` / `__counter_peek` / `__counter_set` / `__nosplit` を無効にした jiepp | 前処理 | PP91 `RUNGIEC needs a jiepp with the built-in assert, named counters and comma protection, ...`（[README の「必要なツール」](../README.md#必要なツール)） |
-| Jiecc 9.4.0 より古い jiecc（jiecc が定義する `_JIECC_FULL_VER` が 90400 未満。jiepp だけの展開では確認しない） | 前処理 | PP91 `RUNGIEC needs Jiecc 9.4.0 or later`（`e071`）。Jiecc 9.2.0（jiepp 1.2.0）では、`rungiec.iec` の条件式の PP51 / PP52 も並ぶ |
-| `rungiec_st.iec` を直接 include する | 前処理 | PP91 `RUNGIEC rungiec_st.iec is the ST mode part of rungiec.iec; include rungiec.iec instead`（`e069`） |
-| MC の入れ子が `RUNGIEC_MC_MAX` を超える | 前処理 | PP91 `RUNGIEC BEGIN_MC nesting exceeds M` |
-| 対の無い `END_MC()` | 前処理 | PP91 `RUNGIEC END_MC without BEGIN_MC` |
-| `END_MC()` / `END_NET()` の閉じ忘れ | 前処理（`END_RUNGIEC()`） | PP91 `RUNGIEC END_MC is missing before END_RUNGIEC` / `RUNGIEC END_NET is missing before END_RUNGIEC` |
-| `END_MC()` / `END_NET()` と `END_RUNGIEC()` の両方の付け忘れ | 前処理（次の POU の `BEGIN_RUNGIEC()`） | PP91 `RUNGIEC END_MC and END_RUNGIEC are missing before the next BEGIN_RUNGIEC` / `RUNGIEC END_NET and END_RUNGIEC are missing before the next BEGIN_RUNGIEC`。同じ行に `RUNGIEC END_RUNGIEC is missing before BEGIN_RUNGIEC` も出る（`e044`、`e045`） |
-| `END_RUNGIEC()` の付け忘れ | 前処理（次の POU の `BEGIN_RUNGIEC()`） | PP91 `RUNGIEC END_RUNGIEC is missing before BEGIN_RUNGIEC`。ファイルの最後の POU、次の POU が DSL を使わない場合などは検出しない |
-| `BEGIN_RUNGIEC()` の付け忘れ / 2 回 | 前処理 | PP91 `RUNGIEC BEGIN_RUNGIEC is missing before END_RUNGIEC`（`e048`）/ `RUNGIEC END_RUNGIEC is missing before BEGIN_RUNGIEC`（`e047`） |
+| `__has_builtin` や `__nosplit` の無い jiepp、`__assert` / `__counter` / `__counter_peek` / `__counter_set` / `__nosplit` を無効にした jiepp | 前処理 | PP91 `Rungiec needs a jiepp with the built-in assert, named counters and comma protection, ...`（[README の「必要なツール」](../README.md#必要なツール)） |
+| Jiecc 9.4.0 より古い jiecc（jiecc が定義する `_JIECC_FULL_VER` が 90400 未満。jiepp だけの展開では確認しない） | 前処理 | PP91 `Rungiec needs Jiecc 9.4.0 or later`（`e071`）。Jiecc 9.2.0（jiepp 1.2.0）では、`rungiec.iec` の条件式の PP51 / PP52 も並ぶ |
+| `rungiec_st.iec` を直接 include する | 前処理 | PP91 `Rungiec rungiec_st.iec is the ST mode part of rungiec.iec; include rungiec.iec instead`（`e069`） |
+| MC の入れ子が `RUNGIEC_MC_MAX` を超える | 前処理 | PP91 `Rungiec BEGIN_MC nesting exceeds M` |
+| 対の無い `END_MC()` | 前処理 | PP91 `Rungiec END_MC without BEGIN_MC` |
+| `END_MC()` / `END_NET()` の閉じ忘れ | 前処理（`END_RUNGIEC()`） | PP91 `Rungiec END_MC is missing before END_RUNGIEC` / `Rungiec END_NET is missing before END_RUNGIEC` |
+| `END_MC()` / `END_NET()` と `END_RUNGIEC()` の両方の付け忘れ | 前処理（次の POU の `BEGIN_RUNGIEC()`） | PP91 `Rungiec END_MC and END_RUNGIEC are missing before the next BEGIN_RUNGIEC` / `Rungiec END_NET and END_RUNGIEC are missing before the next BEGIN_RUNGIEC`。同じ行に `Rungiec END_RUNGIEC is missing before BEGIN_RUNGIEC` も出る（`e044`、`e045`） |
+| `END_RUNGIEC()` の付け忘れ | 前処理（次の POU の `BEGIN_RUNGIEC()`） | PP91 `Rungiec END_RUNGIEC is missing before BEGIN_RUNGIEC`。ファイルの最後の POU、次の POU が DSL を使わない場合などは検出しない |
+| `BEGIN_RUNGIEC()` の付け忘れ / 2 回 | 前処理 | PP91 `Rungiec BEGIN_RUNGIEC is missing before END_RUNGIEC`（`e048`）/ `Rungiec END_RUNGIEC is missing before BEGIN_RUNGIEC`（`e047`） |
 | 一般形のネットワークの中の `RUNG` / `BEGIN_MC` / `END_MC` / `LABEL` / `BEGIN_NET`、一般形のネットワークの外の `WIRE`、対の無い `END_NET()` | 前処理 | PP91（それぞれのメッセージ） |
-| `JMP()` と `LABEL()` の間に `BEGIN_MC` / `END_MC` がある | 前処理 | PP91 `RUNGIEC JMP to L goes forward across BEGIN_MC or END_MC` / `RUNGIEC JMP to L goes back across BEGIN_MC or END_MC` / `RUNGIEC JMP to L and an earlier JMP to L are on different sides of BEGIN_MC or END_MC`（`e051`〜`e053`、`e056`） |
-| 同じ POU に同じ `LABEL()` を 2 回 | 前処理 | PP91 `RUNGIEC LABEL L is defined twice in this POU`（`e054`） |
-| `JMP()` か `RETURN()` を持つ `WIRE` の後に、同じネットワークの `WIRE` がある | 前処理 | PP91 `RUNGIEC WIRE after a WIRE that jumps or returns, write that WIRE last before END_NET`（`e057`、`e058`） |
-| `jiecc -t omron` / `-t keyence` / `-t mitsubishi` で `JMP()` / `LABEL()` を使う | 前処理 | PP91 `RUNGIEC JMP to L is not supported for the jiecc targets omron, keyence and mitsubishi` / `RUNGIEC LABEL L is not supported for the jiecc targets omron, keyence and mitsubishi`（`e059`） |
+| `JMP()` と `LABEL()` の間に `BEGIN_MC` / `END_MC` がある | 前処理 | PP91 `Rungiec JMP to L goes forward across BEGIN_MC or END_MC` / `Rungiec JMP to L goes back across BEGIN_MC or END_MC` / `Rungiec JMP to L and an earlier JMP to L are on different sides of BEGIN_MC or END_MC`（`e051`〜`e053`、`e056`） |
+| 同じ POU に同じ `LABEL()` を 2 回 | 前処理 | PP91 `Rungiec LABEL L is defined twice in this POU`（`e054`） |
+| `JMP()` か `RETURN()` を持つ `WIRE` の後に、同じネットワークの `WIRE` がある | 前処理 | PP91 `Rungiec WIRE after a WIRE that jumps or returns, write that WIRE last before END_NET`（`e057`、`e058`） |
+| `jiecc -t omron` / `-t keyence` / `-t mitsubishi` で `JMP()` / `LABEL()` を使う | 前処理 | PP91 `Rungiec JMP to L is not supported for the jiecc targets omron, keyence and mitsubishi` / `Rungiec LABEL L is not supported for the jiecc targets omron, keyence and mitsubishi`（`e059`） |
 | POU に無いラベルへの `JMP()` | コンパイル | `L; UNDEFINED_SYMBOL`（`f023`） |
 | `JMP()` と `LABEL()` でラベルの大文字小文字が違う | なし | jiecc は同じラベルとして飛ぶが、MC 区間の検査が働かない（lint の LN22 が検出する） |
 | 終わらない後ろ向きのジャンプ | なし | スキャンが終わらない |
 | `WIRE` の `from` が負、または `from >= to` / `to > RUNGIEC_NODE_MAX` / `to` が直前の `WIRE` の `to` より小さい | 前処理 | PP91（それぞれのメッセージ。`to` が小さいときは直前の `to` も出す） |
-| `WIRE` の節点番号が 0〜64 の整数リテラルでない（変数 `K`、式 `1 + 1`、`1 + K`） | 前処理 | PP91 `RUNGIEC WIRE from node K is not an integer literal from 0 to 64`（`to` も同じ形。`e041`、`e042`、`e046`）。`-Werror=undef` では、`'_RUNGIEC_IS_NODE_K0' is not defined` のような内部名の PP54 も出る。`(1)` は PP32 と PP52、`16#1` は PP52 |
+| `WIRE` の節点番号が 0〜64 の整数リテラルでない（変数 `K`、式 `1 + 1`、`1 + K`） | 前処理 | PP91 `Rungiec WIRE from node K is not an integer literal from 0 to 64`（`to` も同じ形。`e041`、`e042`、`e046`）。`-Werror=undef` では、`'_RUNGIEC_IS_NODE_K0' is not defined` のような内部名の PP54 も出る。`(1)` は PP32 と PP52、`16#1` は PP52 |
 | どの `WIRE` も書かない節点を `from` に読む（番号の打ち間違いを含む） | なし | エラーにならずに FALSE として読む |
 | `RUNG` / `WIRE` / `BEGIN_MC` / `END_MC` / `LABEL` / `END_NET` を要素・結合子の中に入れる | 実行 | `InterpreterFault: array index 0 out of bounds`（入れ子のトラップ。`BEGIN_NET` は `RUNG` / `WIRE` / `BEGIN_MC` の子に書くと前処理で PP91） |
 | `BEGIN_MC` と `END_MC` を利用者の `if` で片方だけ包む | なし | `END_MC` が古い値で左レールを戻す（lint の LN21 が検出する） |
 | `FB_IN` の直後に TOF / TP / カウンタの `Q` を直列で読む | なし | 後段は `IN and Q` になる（パススルー。`Q` を後段のパワーにするなら `FB_BOX`） |
 | 要素の間のカンマの書き忘れ（`CONTACT(A) CONTACT(B)`） | コンパイル | jiecc の構文エラー `INVALID_SYNTAX`（`f004`〜`f006`） |
-| `ST_EXEC()`（文が 0 個） | 前処理 | PP91 `RUNGIEC ST_EXEC has no statements`（`e049`） |
+| `ST_EXEC()`（文が 0 個） | 前処理 | PP91 `Rungiec ST_EXEC has no statements`（`e049`） |
 | `ST_EXEC` の文の中の `{#if}` などのディレクティブ | 前処理 | jiepp の PP02（`e050`）。`{#define}` / `{#undef}` / `{#pragma}` はエラーにならず処理される |
 | `ST_EXEC` の文の中の `RUNG` などの文マクロ | 実行 | `InterpreterFault: array index 0 out of bounds`（入れ子のトラップ。`f021`） |
 | `ST_EXEC` の文の中の `COIL` などの要素、エッジ接点、`Rungiec*` の名前、`return`、`goto` / `jmp`、ラベル | なし | エラーにならずに通る（書かない。lint の LN17 が検出する） |
@@ -939,15 +939,15 @@ LD モードだけのもの（[GUIDE の「LD モードの制約」](GUIDE.md#ld
 
 | 事象 | 検出時点 | 挙動 |
 |---|---|---|
-| LD モードのビルトイン（`__xmlattr` / `__xmltext` / `__arg_lhs` / `__arg_rhs` / `__arg_dir`）の無い jiepp | 前処理（`rungiec.iec` の include 時） | PP91 `RUNGIEC LD mode needs a jiepp with the XML and argument built-ins; use the jiepp version named in README.md` |
-| `RUNGIEC_NEST_MAX` が 17 以上 | 前処理（同上） | PP91 `RUNGIEC LD: nest limit N exceeds 16, the depth of the generated LD tables`（`e064`） |
-| `RUNGIEC_LD_FANIN_MAX` が 1〜32 の外 | 前処理（同上） | PP91 `RUNGIEC LD: merge limit N is out of range 1 to 32`（`e065`） |
-| `rungiec_ld.iec` を直接 include する | 前処理 | PP91 `RUNGIEC rungiec_ld.iec is the LD mode part of rungiec.iec; include rungiec.iec instead`（`e070`） |
-| ネストが `RUNGIEC_NEST_MAX` を超える | 前処理 | PP91 `RUNGIEC LD: nesting exceeds M`（`e060`。ST モードは実行時フォールト） |
-| 1 か所に合流する出力が `RUNGIEC_LD_FANIN_MAX` を超える | 前処理 | PP91 `RUNGIEC LD: too many parallel ends merge into one element; raise M`（`e061`） |
+| LD モードのビルトイン（`__xmlattr` / `__xmltext` / `__arg_lhs` / `__arg_rhs` / `__arg_dir`）の無い jiepp | 前処理（`rungiec.iec` の include 時） | PP91 `Rungiec LD mode needs a jiepp with the XML and argument built-ins; use the jiepp version named in README.md` |
+| `RUNGIEC_NEST_MAX` が 17 以上 | 前処理（同上） | PP91 `Rungiec LD: nest limit N exceeds 16, the depth of the generated LD tables`（`e064`） |
+| `RUNGIEC_LD_FANIN_MAX` が 1〜32 の外 | 前処理（同上） | PP91 `Rungiec LD: merge limit N is out of range 1 to 32`（`e065`） |
+| `rungiec_ld.iec` を直接 include する | 前処理 | PP91 `Rungiec rungiec_ld.iec is the LD mode part of rungiec.iec; include rungiec.iec instead`（`e070`） |
+| ネストが `RUNGIEC_NEST_MAX` を超える | 前処理 | PP91 `Rungiec LD: nesting exceeds M`（`e060`。ST モードは実行時フォールト） |
+| 1 か所に合流する出力が `RUNGIEC_LD_FANIN_MAX` を超える | 前処理 | PP91 `Rungiec LD: too many parallel ends merge into one element; raise M`（`e061`） |
 | ボックスの位置指定の引数（`FB_EXEC(Tm, Start)`） | 前処理 | jiepp の PP81 `No ':=' or '=>' in the argument of a built-in macro`。1 個の引数で 4 行（`e062`）。lint の LN25 は両モードで指摘する |
-| ボックスの名前が空（`FB_EXEC(, IN := A)`）、呼び出しの引数が 33 個以上 | 前処理 | PP91 `RUNGIEC LD: FB_EXEC has an empty name before its call arguments` / `RUNGIEC LD: FB_EXEC has more than 32 call arguments`（マクロの名前が入る） |
-| 子が要素・`SERIES`・`PARALLEL` でない（裸の名前、`CONTACT(A) and B`、カンマ忘れ、要素の中の文マクロ） | 前処理 | PP91 `RUNGIEC LD: a child is not an element, SERIES or PARALLEL`（`e063`）。同じ行に PP52 や、`-Werror=undef` のときの PP54 も出る |
+| ボックスの名前が空（`FB_EXEC(, IN := A)`）、呼び出しの引数が 33 個以上 | 前処理 | PP91 `Rungiec LD: FB_EXEC has an empty name before its call arguments` / `Rungiec LD: FB_EXEC has more than 32 call arguments`（マクロの名前が入る） |
+| 子が要素・`SERIES`・`PARALLEL` でない（裸の名前、`CONTACT(A) and B`、カンマ忘れ、要素の中の文マクロ） | 前処理 | PP91 `Rungiec LD: a child is not an element, SERIES or PARALLEL`（`e063`）。同じ行に PP52 や、`-Werror=undef` のときの PP54 も出る |
 | `-P` か `-nC` を付けずに変換する | なし | 行マーカーやコメントが `<BodyContent>` の中に残る（jiecc は `{ld}` の本文を検査しない） |
 | `RUNGIEC_VAR_NOEDGE()` の POU のエッジ接点・遷移コイル | なし | `edge="rising"` などの XML を出す（ST モードは `f002` のコンパイルエラー） |
 | DSL を使う POU で、`RUNGIEC_VAR*()` の前か `END_RUNGIEC()` の後に利用者の文を書く | なし | その文が `{ld}` の外の ST の本文になり、LD と ST の本文が 1 つの POU に混ざった XML を jiecc が出す。lint の LN24 は両モードで指摘する |
@@ -957,7 +957,7 @@ LD モードだけのもの（[GUIDE の「LD モードの制約」](GUIDE.md#ld
 - 関数・FB はパワー OFF のとき実行しない（IEC 8.2.6 の標準形は常に実行）。
 - NOT_RISE / NOT_FALL は IEC に無い拡張。
 - `BEGIN_MC` / `END_MC` は IEC に無い DSL の拡張（「実行制御」）。入れ子にでき、領域 OFF で `FB_SCAN` は呼び、`FB_IN` / `FB_BOX` のタイマはリセットされる（三菱の MC の通常タイマと同じ）。`RETURN()` は IEC 61131-3 表 72 の RETURN に当たる。
-- `JMP()` / `LABEL()` は IEC 61131-3 表 72 のジャンプと 8.1.4 のネットワークラベルに当たる。IEC のラベルは整数でもよいが、RUNGIEC のラベルは識別子だけ。IEC に無い制限として、`BEGIN_MC` / `END_MC` をまたぐジャンプは書けず、`JMP()` を持つ `WIRE` は一般形のネットワークの最後の `WIRE` に限る（一般形のネットワークを評価し終えてから飛ぶ IEC の動作に合わせるため）。`jiecc -t omron` / `-t keyence` / `-t mitsubishi` では `JMP()` / `LABEL()` を使えない。IEC の ST にはジャンプの文が無いので、展開後の `goto` / `jmp` は処理系の拡張に頼る。
+- `JMP()` / `LABEL()` は IEC 61131-3 表 72 のジャンプと 8.1.4 のネットワークラベルに当たる。IEC のラベルは整数でもよいが、Rungiec のラベルは識別子だけ。IEC に無い制限として、`BEGIN_MC` / `END_MC` をまたぐジャンプは書けず、`JMP()` を持つ `WIRE` は一般形のネットワークの最後の `WIRE` に限る（一般形のネットワークを評価し終えてから飛ぶ IEC の動作に合わせるため）。`jiecc -t omron` / `-t keyence` / `-t mitsubishi` では `JMP()` / `LABEL()` を使えない。IEC の ST にはジャンプの文が無いので、展開後の `goto` / `jmp` は処理系の拡張に頼る。
 - `FB_IN` の後段はパススルー（前段のパワーのまま）。IEC のボックスは出力（`Q` など）が後段のパワーになるので、`FB_IN` の直後で TOF / TP / カウンタの `Q` を直列に読むと IEC の図と結果が違う（「関数・FB」）。IEC のボックスと同じ形が必要なら `FB_BOX`（出力が後段のパワーになる）を使う。
 - 一般形のネットワークのパワーは左から右への一方向（`from` から `to` へ）だけに流れる。IEC の LD でも、右から左へのパワーの流れは無い（ブリッジ回路の中央の要素は 1 方向だけ導通する）。
 - 遷移コイル `(P)` / `(N)` は IEC 61131-3 第 4 版の表 75 項目 8・9 に当たる（`RISE_COIL` / `FALL_COIL`）。
@@ -967,21 +967,21 @@ LD モードだけのもの（[GUIDE の「LD モードの制約」](GUIDE.md#ld
 
 ## バージョン
 
-`rungiec.iec` は 4 個のマクロでバージョンを公開する（現在 0.6.0）。
+`rungiec.iec` は 4 個のマクロでバージョンを公開する（現在 0.8.0）。
 
 | マクロ | 値 | 内容 |
 |---|---|---|
 | `RUNGIEC_VERSION_MAJOR` | 0 | メジャー |
-| `RUNGIEC_VERSION_MINOR` | 6 | マイナー |
+| `RUNGIEC_VERSION_MINOR` | 8 | マイナー |
 | `RUNGIEC_VERSION_REVISION` | 0 | リビジョン |
-| `RUNGIEC_VERSION` | 600 | `MAJOR * 10000 + MINOR * 100 + REVISION`（jiepp の `_JIEPP_FULL_VER` と同じ形式） |
+| `RUNGIEC_VERSION` | 800 | `MAJOR * 10000 + MINOR * 100 + REVISION`（jiepp の `_JIEPP_FULL_VER` と同じ形式） |
 
 利用側のファイルで `{#if}` を使い、必要なバージョンを確認できる（`tests/t051_version_macros.iec`）。
 
 ```
 {#include 'rungiec.iec'}
 {#if RUNGIEC_VERSION < 400}
-{#error this file needs RUNGIEC 0.4.0 or later}
+{#error this file needs Rungiec 0.4.0 or later}
 {#endif}
 ```
 
@@ -991,7 +991,7 @@ LD モードだけのもの（[GUIDE の「LD モードの制約」](GUIDE.md#ld
 
 - `Rungiec*` で始まる識別子は予約。作業変数は `RungiecEn` / `RungiecIn` / `RungiecAcc` / `RungiecVal` / `RungiecTmp` / `RungiecRail` / `RungiecSp` / `RungiecStIn` / `RungiecStAcc` / `RungiecPrev` / `RungiecNode` / `RungiecI` / `RungiecMcSt` の 13 個。ST の識別子は大文字小文字を区別しないので、`rungiecen` や `RUNGIECEN` も使えない。利用者が DSL を使う POU で `Rungiec*` の名前を宣言すると、`RUNGIEC_VAR()` の宣言と重なって jiecc の `DUPLICATE_SYMBOL` になる。`_RUNGIEC_*` は内部マクロの接頭辞で、利用者は使わない。
 - 公開マクロの名前（`CONTACT` / `COIL` / `SERIES` / `WIRE` / `BEGIN_MC` / `RETURN` など）はマクロ名として大文字小文字を区別し、直後に `(` が続くときだけ展開される。利用者の FB や関数に `CONTACT` などの名前を付けて `CONTACT(...)` と呼ぶと、DSL のマクロに置き換わってしまう。
-- jiepp の名前付きカウンタ `rungiec_edge` / `rungiec_net` / `rungiec_node` / `rungiec_mc` / `rungiec_open` / `rungiec_seg` / `rungiec_pou` / `rungiec_exit` と、ラベルごとの `rungiec_label_<ラベル>` / `rungiec_jump_<ラベル>` は RUNGIEC が使う（ST には残らない）。利用者は `__counter(rungiec_...)` などでこれらを使わない。`BEGIN_RUNGIEC()` が POU ごとに初期化し（`rungiec_seg` はファイル全体で数え続け、`rungiec_exit` は `BEGIN_NET()` が 0 にする）、`END_RUNGIEC()` が `rungiec_open` / `rungiec_net` / `rungiec_mc` を 0 に戻す。
+- jiepp の名前付きカウンタ `rungiec_edge` / `rungiec_net` / `rungiec_node` / `rungiec_mc` / `rungiec_open` / `rungiec_seg` / `rungiec_pou` / `rungiec_exit` と、ラベルごとの `rungiec_label_<ラベル>` / `rungiec_jump_<ラベル>` は Rungiec が使う（ST には残らない）。利用者は `__counter(rungiec_...)` などでこれらを使わない。`BEGIN_RUNGIEC()` が POU ごとに初期化し（`rungiec_seg` はファイル全体で数え続け、`rungiec_exit` は `BEGIN_NET()` が 0 にする）、`END_RUNGIEC()` が `rungiec_open` / `rungiec_net` / `rungiec_mc` を 0 に戻す。
 - LD モードは、さらに jiepp の名前付きカウンタ `_rungiec_ld_id` / `_rungiec_ld_rung` / `_rungiec_ld_t` / `_rungiec_ld_a` / `_rungiec_ld_b` と、`_rungiec_ld_` で始まる集合と記録のカウンタ（`_rungiec_ld_i<L>_n` など）を使う。利用者は `_rungiec_ld_` で始まるカウンタを使わない。
 - ラベル（`LABEL()` の名前）は ST の識別子として残る。POU の中の変数と同じ名前にしても jiecc はエラーにしないが、紛らわしいので避ける。`Rungiec` で始まるラベルは使わない。
 - `_RUNGIEC_IS_NODE_` で始まる名前は、節点番号を検査する表（`_RUNGIEC_IS_NODE_00` 〜 `_RUNGIEC_IS_NODE_640`）が使う。

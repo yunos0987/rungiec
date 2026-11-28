@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Round trip of an LD XML file through RUNGIEC: forward, reverse, xsd validation, comparison, rung count and
+"""Round trip of an LD XML file through Rungiec: forward, reverse, xsd validation, comparison, rung count and
 (with --jiepp) jiepp expansion and lint of every fragment.
 
 usage: python tools/ld_xml_roundtrip.py IN.xml --out DIR --xsd XSD [--jiepp PATH] [--rungiec-root DIR]
@@ -221,7 +221,7 @@ def run_jiepp(jiepp, root, frag_dir, work_dir, report):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="LD XML -> RUNGIEC -> standard LD XML round trip")
+    parser = argparse.ArgumentParser(description="LD XML -> Rungiec -> standard LD XML round trip")
     parser.add_argument("input")
     parser.add_argument("--out", required=True)
     parser.add_argument("--xsd", required=True)

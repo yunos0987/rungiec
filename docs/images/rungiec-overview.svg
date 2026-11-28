@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="630" viewBox="0 0 960 630">
-  <title>RUNGIEC: a ladder diagram, the RUNGIEC code that writes it, and the ST and the LD XML generated from the same code</title>
+  <title>Rungiec: a ladder diagram, the Rungiec code that writes it, and the ST and the LD XML generated from the same code</title>
   <rect x="0" y="0" width="960" height="630" fill="#ffffff"/>
   <g font-family="Segoe UI, Helvetica, Arial, sans-serif">
     <text x="30" y="36" font-size="19" font-weight="bold" fill="#24292f">Ladder diagram (LD)</text>
-    <text x="625" y="36" font-size="19" font-weight="bold" fill="#24292f">RUNGIEC (jiepp macros)</text>
+    <text x="625" y="36" font-size="19" font-weight="bold" fill="#24292f">Rungiec (jiepp macros)</text>
     <text x="30" y="350" font-size="19" font-weight="bold" fill="#24292f">ST mode: IEC 61131-3 ST</text>
     <text x="450" y="350" font-size="19" font-weight="bold" fill="#24292f">LD mode: IEC 61131-10 LD XML</text>
     <text x="30" y="612" font-size="14" fill="#57606a">One source, two outputs. Source: examples/self_hold.iec. Excerpts of the jiepp -P -nC output; ... marks omitted parts.</text>

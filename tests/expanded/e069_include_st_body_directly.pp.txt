@@ -1,1 +1,2 @@
-rungiec_st.iec:5.0: error: PP91: 'RUNGIEC rungiec_st.iec is the ST mode part of rungiec.iec; include rungiec.iec instead'
+In file included from tests/e069_include_st_body_directly.iec:4:
+rungiec_st.iec:5.0: error: PP91: 'Rungiec rungiec_st.iec is the ST mode part of rungiec.iec; include rungiec.iec instead'

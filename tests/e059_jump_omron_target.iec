@@ -1,4 +1,4 @@
-(* @expect pp-error PP91: .RUNGIEC JMP to Skip is not supported for the jiecc targets omron, keyence and mitsubishi *)
+(* @expect pp-error PP91: .Rungiec JMP to Skip is not supported for the jiecc targets omron, keyence and mitsubishi *)
 (* @cycles 1 *)
 (* Purpose: For the jiecc targets omron, keyence and mitsubishi, JMP() and LABEL() are PP91. jiecc -t omron predefines _OMRON as true; jiepp alone does not, so the test defines it before rungiec.iec. *)
 {#define _OMRON true}

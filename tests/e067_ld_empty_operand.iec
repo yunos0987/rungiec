@@ -1,4 +1,4 @@
-(* @expect pp-error PP91: .RUNGIEC LD: CONTACT has an empty operand *)
+(* @expect pp-error PP91: .Rungiec LD: CONTACT has an empty operand *)
 (* @cycles 1 *)
 (* Purpose: In the LD mode an element with an empty operand (CONTACT()) would write operand="" into the XML, so it is PP91. *)
 {#define RUNGIEC_LD 1}

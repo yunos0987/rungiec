@@ -1,4 +1,4 @@
-"""SP tree -> RUNGIEC text.
+"""SP tree -> Rungiec text.
 
 Rules: top level RUNG(...) only (no ';' after it), SERIES only inside; a PARALLEL that mixes coils and other
 children gets each bare coil wrapped in SERIES (lint LN12); more than ARITY_MAX children are split associatively;
@@ -142,7 +142,7 @@ def _top_children(tree):
 
 
 def rung_statements(res):
-    """The RUNGIEC statements of one converted rung (one statement). Raises Skip."""
+    """The Rungiec statements of one converted rung (one statement). Raises Skip."""
     kids = _top_children(res.tree)
     if res.has_mc or res.has_mcr:
         return [mc_statement(res, kids)]
@@ -220,7 +220,7 @@ LABEL_RESERVED = frozenset(("goto", "jmp", "var", "end_var", "program", "end_pro
 
 
 def label_problem(name):
-    """None if name can be the label of JMP / LABEL (one ASCII ST name, not a keyword, not a RUNGIEC or jiepp name;
+    """None if name can be the label of JMP / LABEL (one ASCII ST name, not a keyword, not a Rungiec or jiepp name;
     lint LN22), else the detail."""
     if not name or not LABEL_RE.match(name):
         return "label %r is not one name" % (name or "")[:40]
@@ -264,7 +264,7 @@ def check_labels(results, statements):
 
 
 def check_jumps(results, statements, bad):
-    """Skip the converted jump rungs whose JMP(L) RUNGIEC would reject or lint would report: the label is not written
+    """Skip the converted jump rungs whose JMP(L) Rungiec would reject or lint would report: the label is not written
     (bad, see check_labels) or not in the body, spelled in another letter case (LN22), in another MC segment
     (BEGIN_MC / END_MC between them: PP91), or a backward jump over edge contacts / transition coils (LN23).
     Run after check_mc_body (the segments are those of the written statements)."""

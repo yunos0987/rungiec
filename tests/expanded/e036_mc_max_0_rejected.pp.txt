@@ -1,1 +1,2 @@
-rungiec.iec:55.0: error: PP91: 'RUNGIEC MC nesting limit 0 must be an integer literal of 1 or more'
+In file included from tests/e036_mc_max_0_rejected.iec:5:
+rungiec.iec:55.0: error: PP91: 'Rungiec MC nesting limit 0 must be an integer literal of 1 or more'

@@ -1,4 +1,4 @@
-"""RUNGIEC fragment (as written by xml2rungiec) -> units of rungs -> SP trees.
+"""Rungiec fragment (as written by xml2rungiec) -> units of rungs -> SP trees.
 
 The fragment is read with tools/lint_rungiec.py (Source masks, dsl_calls, match_paren, split_args). A unit is the
 statements under one '(* @rung N *)' marker: one RUNG, or one BEGIN_MC / END_MC, each optionally preceded by

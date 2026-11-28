@@ -2,13 +2,31 @@
 
 0.2.0 以降の変更を記録します。0.2.0 は最初の公開版です。
 
+## 0.8.0 (2026-11-28)
+
+`RUNGIEC_VERSION` は 800 です。必要なツールは jiepp 1.4.0 と Jiecc 9.4.0 のままで、Jiecc 9.4.0・9.6.0 と、jiepp 1.6.0 を同梱する Jiecc 9.8.0 で全テストが通ることを確認しました。
+
+### 変更 / Changes
+
+- 名前の表記を、すべて大文字の `RUNGIEC` から `Rungiec` に改めました。文書・コメントのほか、利用者に見える出力も変わります。`rungiec.iec` などの `{#error}` と `__assert` の PP91 のメッセージ（`Rungiec needs Jiecc 9.4.0 or later`、`Rungiec SERIES has 0 elements, allowed 1 to 16`、`Rungiec LD: nesting exceeds 16` など）と、`tools/` のスクリプトの出力です。PP91 のメッセージを文字列で照合していた場合は、照合の文字列を直してください。マクロの名前（`BEGIN_RUNGIEC`・`END_RUNGIEC`・`RUNGIEC_VAR`・`RUNGIEC_NEST_MAX`・`RUNGIEC_VERSION` など）は変わりません。この変更履歴の、これまでの版の記述も `Rungiec` に改めました。
+- lint の規則 LN8 は、`__assert` と `{#error}` のメッセージが `Rungiec ` で始まることを確かめます（これまでは `RUNGIEC `）。
+
+### テスト / Tests
+
+- テストの枠組み jiecunit（git submodule の `vendor/jiecunit`）を v8.2.0 にしました。jiecunit v8.2.0 にも Jiecc 9.4.0 が必要です。
+- Git で追跡する `tests/expanded` の出力を、Jiecc 9.8.0（jiepp 1.6.0）のものにしました。jiepp 1.6.0 は、include したファイルの中の診断の前に `In file included from <ファイル>:<行>:` の行を出すので、`e009` などの 14 個の `.pp.txt` に、この行が加わりました。jiepp 1.4.0 で実行すると、この 14 個がこの行の分だけ変わります（テストの合否は変わりません）。
+
+### 文書 / Documentation
+
+- 確認した版（jiepp 1.4.0・1.6.0、Jiecc 9.4.0・9.6.0・9.8.0）を README・AGENTS.md・`docs/DESIGN.md` に、jiecunit v8.2.0 を README・AGENTS.md・CONTRIBUTING.md・`docs/DESIGN.md`・`docs/TESTING.md` に書きました。`docs/REFERENCE.md` のバージョンの表を 0.8.0 にしました。
+
 ## 0.6.0 (2026-11-15)
 
 `RUNGIEC_VERSION` は 600 です。必要なツールは jiepp 1.4.0 と Jiecc 9.4.0 のままで、Jiecc 9.4.0 と 9.6.0 で全テストが通ることを確認しました。
 
 ### 不具合の修正 / Fixes
 
-- `rungiec.iec` の Jiecc の版の検査を、論理演算子を使わない `{#ifndef _JIECC_FULL_VER}` / `{#elif _JIECC_FULL_VER < 90400}` の形にしました。0.4.0 の検査は `&&` を使っていたので、前処理が jiepp 1.2.0 の Jiecc 9.2.0 では PP91 `RUNGIEC needs Jiecc 9.4.0 or later` が出ず、条件式の PP51 / PP52 だけになっていました。今は Jiecc 9.2.0 でも PP91 が出ます（PP51 / PP52 も並びます）。公開マクロは変わりません。
+- `rungiec.iec` の Jiecc の版の検査を、論理演算子を使わない `{#ifndef _JIECC_FULL_VER}` / `{#elif _JIECC_FULL_VER < 90400}` の形にしました。0.4.0 の検査は `&&` を使っていたので、前処理が jiepp 1.2.0 の Jiecc 9.2.0 では PP91 `Rungiec needs Jiecc 9.4.0 or later` が出ず、条件式の PP51 / PP52 だけになっていました。今は Jiecc 9.2.0 でも PP91 が出ます（PP51 / PP52 も並びます）。公開マクロは変わりません。
 
 ### ツール / Tools
 
@@ -46,7 +64,7 @@
 
 ### 互換性に影響する変更 / Breaking changes
 
-- 必要なツールを jiepp 1.4.0 と Jiecc 9.4.0 に上げました。`rungiec.iec` の版の検査は、`_JIECC_FULL_VER` が 90400 未満なら PP91 `RUNGIEC needs Jiecc 9.4.0 or later` にします（jiepp だけで展開するときは確認しません）。マクロの展開結果と公開マクロは変わりません。Jiecc 9.2.0 は前処理が jiepp 1.2.0 なので、下の条件式が PP51 になり、どちらのモードも展開できません（この版の検査も `&&` を使うため PP91 は出ません。0.6.0 で直しました）。
+- 必要なツールを jiepp 1.4.0 と Jiecc 9.4.0 に上げました。`rungiec.iec` の版の検査は、`_JIECC_FULL_VER` が 90400 未満なら PP91 `Rungiec needs Jiecc 9.4.0 or later` にします（jiepp だけで展開するときは確認しません）。マクロの展開結果と公開マクロは変わりません。Jiecc 9.2.0 は前処理が jiepp 1.2.0 なので、下の条件式が PP51 になり、どちらのモードも展開できません（この版の検査も `&&` を使うため PP91 は出ません。0.6.0 で直しました）。
 - テストの枠組み jiecunit（git submodule の `vendor/jiecunit`）を v7.0.0 にしました。jiecunit v7.0.0 には Jiecc 9.4.0 が必要です。`jiecc --run` では、集計の後に `halt` でスキャンを止めて終わります。
 - `rungiec.iec` / `rungiec_st.iec` / `rungiec_ld.iec` の前処理の条件式（`{#if}` / `{#elif}` と `__assert` の条件）を、jiepp 1.4.0 の論理演算子 `&&` / `||` / `!` で書き直しました。jiepp 1.2.0 ではこの表記が PP51 になります。展開結果は変わりません。lint の LN8 は `\and\` / `\or\` / `\not\` も指摘するようになりました（`&&` / `||` / `!` を書く）。
 
@@ -63,7 +81,7 @@
 - 展開に必要なのは jiepp 1.2.0 です（実行ファイルは https://github.com/yunos0987/jiepp/releases ）。テストの実行と IEC 61131-10 の XML への変換には Jiecc 9.2.0 を使います。jiecc のホームページ（https://www.graviness.com/iec_61131-3/jiecc.html ）の配布アーカイブ（Windows は `jiecc.zip`、Linux は `jiecc.tgz`）には両方が入っています。
 - `rungiec.iec` は jiepp のビルトイン `__assert`、名前付きカウンタ（`__counter` / `__counter_peek` / `__counter_set`）、`__nosplit` を `__has_builtin` で確認し、無い jiepp では PP91 になります。
 - LD モードには、さらに jiepp のビルトイン `__xmlattr` / `__xmltext` / `__arg_lhs` / `__arg_rhs` / `__arg_dir` が必要です。この 5 つは jiepp 1.2.0（と Jiecc 9.2.0 の配布アーカイブの jiepp）にあります。古い jiepp で使えるのは ST モードだけです。
-- どちらのモードも Jiecc 9.2.0 が必要です。ST モードの文は POU の本体に `{st}` / `{end}` で囲まずに並びます。jiecc の版が 9.2.0 より古いと、`rungiec.iec` が PP91 `RUNGIEC needs Jiecc 9.2.0 or later` にします（jiepp だけで展開するときは確認しません）。
+- どちらのモードも Jiecc 9.2.0 が必要です。ST モードの文は POU の本体に `{st}` / `{end}` で囲まずに並びます。jiecc の版が 9.2.0 より古いと、`rungiec.iec` が PP91 `Rungiec needs Jiecc 9.2.0 or later` にします（jiepp だけで展開するときは確認しません）。
 - テストランナー（`tools/run_tests.py`）には Python 3.7 以上が必要です（標準ライブラリのみ）。
 
 ### 公開マクロ / Public macros
@@ -98,7 +116,7 @@
 
 ### ラダー図 XML の変換器 / LD XML converter
 
-- `tools/xml2rungiec.py` は IEC 61131-10 の LD XML（Omron Sysmac Studio の書き出しを含む）のラダー図を RUNGIEC の断片にし、`tools/rungiec2xml.py` は断片を標準の LD XML に戻します。ラングごとにアスキーアートのコメントを付け、変換できないラングは `(* @skipped N 理由 *)` のコメントで数えます。`tools/ld_xml_roundtrip.py` が往復を検査し、単体テストは `python -m unittest discover -s tools/ld_xml -p "test_*.py"` で実行します（標準ライブラリのみ。XSD の検査にだけ任意で lxml を使います）。
+- `tools/xml2rungiec.py` は IEC 61131-10 の LD XML（Omron Sysmac Studio の書き出しを含む）のラダー図を Rungiec の断片にし、`tools/rungiec2xml.py` は断片を標準の LD XML に戻します。ラングごとにアスキーアートのコメントを付け、変換できないラングは `(* @skipped N 理由 *)` のコメントで数えます。`tools/ld_xml_roundtrip.py` が往復を検査し、単体テストは `python -m unittest discover -s tools/ld_xml -p "test_*.py"` で実行します（標準ライブラリのみ。XSD の検査にだけ任意で lxml を使います）。
 
 ### テストと例題 / Tests and examples
 

@@ -1,4 +1,4 @@
-(* @expect pp-error PP91: .RUNGIEC END_MC is missing before END_RUNGIEC *)
+(* @expect pp-error PP91: .Rungiec END_MC is missing before END_RUNGIEC *)
 (* @cycles 1 *)
 (* Purpose: A BEGIN_MC left open at END_RUNGIEC() is a preprocessing error. *)
 {#include 'rungiec.iec'}

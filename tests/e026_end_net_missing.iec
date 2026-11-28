@@ -1,4 +1,4 @@
-(* @expect pp-error PP91: .RUNGIEC END_NET is missing before END_RUNGIEC *)
+(* @expect pp-error PP91: .Rungiec END_NET is missing before END_RUNGIEC *)
 (* @cycles 1 *)
 (* Purpose: A network left open at END_RUNGIEC() is a preprocessing error. *)
 {#include 'rungiec.iec'}
