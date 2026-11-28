@@ -1,1 +1,3 @@
+In file included from tests/e065_ld_fanin_max_33_rejected.iec:6:
+In file included from rungiec.iec:168:
 rungiec_ld.iec:12.0: error: PP91: 'Rungiec LD: merge limit 33 is out of range 1 to 32'

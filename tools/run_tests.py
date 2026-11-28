@@ -109,7 +109,7 @@ DEFAULT_JIEPP = os.path.join(ROOT, "tools", "jiepp")
 DEFAULT_JIECC = os.path.join(ROOT, "tools", "jiecc")
 DEFAULT_JIECUNIT = os.path.join(ROOT, "vendor", "jiecunit")
 # The oldest tools Rungiec works with: rungiec.iec needs the && / || / ! of jiepp 1.4.0, jiecc preprocesses as the
-# jiepp of its release (Jiecc 9.4.0 has jiepp 1.4.0), and jiecunit v8.0.0 needs Jiecc 9.4.0. With older tools every
+# jiepp of its release (Jiecc 9.4.0 has jiepp 1.4.0), and jiecunit v8.2.0 needs Jiecc 9.4.0. With older tools every
 # test would fail on its own; the runner stops at the start instead.
 MIN_JIEPP = (1, 4, 0)
 MIN_JIECC = (9, 4, 0)

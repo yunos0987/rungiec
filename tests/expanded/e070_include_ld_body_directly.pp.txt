@@ -1,1 +1,2 @@
+In file included from tests/e070_include_ld_body_directly.iec:5:
 rungiec_ld.iec:5.0: error: PP91: 'Rungiec rungiec_ld.iec is the LD mode part of rungiec.iec; include rungiec.iec instead'

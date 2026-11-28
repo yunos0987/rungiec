@@ -2,6 +2,24 @@
 
 0.2.0 以降の変更を記録します。0.2.0 は最初の公開版です。
 
+## 0.8.0 (2026-11-28)
+
+`RUNGIEC_VERSION` は 800 です。必要なツールは jiepp 1.4.0 と Jiecc 9.4.0 のままで、Jiecc 9.4.0・9.6.0 と、jiepp 1.6.0 を同梱する Jiecc 9.8.0 で全テストが通ることを確認しました。
+
+### 変更 / Changes
+
+- 名前の表記を、すべて大文字の `RUNGIEC` から `Rungiec` に改めました。文書・コメントのほか、利用者に見える出力も変わります。`rungiec.iec` などの `{#error}` と `__assert` の PP91 のメッセージ（`Rungiec needs Jiecc 9.4.0 or later`、`Rungiec SERIES has 0 elements, allowed 1 to 16`、`Rungiec LD: nesting exceeds 16` など）と、`tools/` のスクリプトの出力です。PP91 のメッセージを文字列で照合していた場合は、照合の文字列を直してください。マクロの名前（`BEGIN_RUNGIEC`・`END_RUNGIEC`・`RUNGIEC_VAR`・`RUNGIEC_NEST_MAX`・`RUNGIEC_VERSION` など）は変わりません。この変更履歴の、これまでの版の記述も `Rungiec` に改めました。
+- lint の規則 LN8 は、`__assert` と `{#error}` のメッセージが `Rungiec ` で始まることを確かめます（これまでは `RUNGIEC `）。
+
+### テスト / Tests
+
+- テストの枠組み jiecunit（git submodule の `vendor/jiecunit`）を v8.2.0 にしました。jiecunit v8.2.0 にも Jiecc 9.4.0 が必要です。
+- Git で追跡する `tests/expanded` の出力を、Jiecc 9.8.0（jiepp 1.6.0）のものにしました。jiepp 1.6.0 は、include したファイルの中の診断の前に `In file included from <ファイル>:<行>:` の行を出すので、`e009` などの 14 個の `.pp.txt` に、この行が加わりました。jiepp 1.4.0 で実行すると、この 14 個がこの行の分だけ変わります（テストの合否は変わりません）。
+
+### 文書 / Documentation
+
+- 確認した版（jiepp 1.4.0・1.6.0、Jiecc 9.4.0・9.6.0・9.8.0）を README・AGENTS.md・`docs/DESIGN.md` に、jiecunit v8.2.0 を README・AGENTS.md・CONTRIBUTING.md・`docs/DESIGN.md`・`docs/TESTING.md` に書きました。`docs/REFERENCE.md` のバージョンの表を 0.8.0 にしました。
+
 ## 0.6.0 (2026-11-15)
 
 `RUNGIEC_VERSION` は 600 です。必要なツールは jiepp 1.4.0 と Jiecc 9.4.0 のままで、Jiecc 9.4.0 と 9.6.0 で全テストが通ることを確認しました。

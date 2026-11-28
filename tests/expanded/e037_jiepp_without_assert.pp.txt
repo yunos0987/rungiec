@@ -1,2 +1,3 @@
 tests/e037_jiepp_without_assert.iec:4.0: warning: PP35: Macro redefined; '__assert: undefining built-in macro'
+In file included from tests/e037_jiepp_without_assert.iec:5:
 rungiec.iec:9.0: error: PP91: 'Rungiec needs a jiepp with the built-in assert, named counters and comma protection, neither redefined nor undefined; use the jiepp version named in README.md'

@@ -1,1 +1,2 @@
+In file included from tests/e009_arity_max_33_rejected.iec:5:
 rungiec.iec:39.0: error: PP91: 'Rungiec arity limit 33 is out of range 1 to 32'
