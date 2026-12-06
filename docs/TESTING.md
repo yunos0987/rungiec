@@ -9,7 +9,7 @@
 - `PPnn`（`PP54`、`PP91` など）: jiepp の診断の番号。Rungiec の前処理の検査に外れると PP91 になる。
 - `LNnn`（`LN10` など）: このリポジトリの lint（`tools/lint_rungiec.py`。前処理と jiecc でエラーにならない書き間違いを検査する）の規則の番号。
 - `t001`、`e048`、`f007` などの括弧書き: その動作を確認するテストの名前（`tests/` のファイル。接頭辞は `t` 成功、`e` 前処理エラー、`f` jiecc 段階のエラー、`r` 展開されずに残る、`x` 例題の確認）。
-- `(* @expect ... *)` / `(* @cycles N *)`: テストのファイルの先頭に書く、期待する結果と実行するスキャン数（「テストのやり方」）。
+- `(* @expect ... *)` / `(* @cycles N *)`: テストのファイルの先頭に書く、期待する結果と実行するスキャン数（「テストのやり方」）。t / x は `(* @cycle-time D *)` も書ける（標準タイマの 1 スキャンの時間。省略時 100ms）。
 
 ## 目次
 
@@ -63,7 +63,7 @@ flowchart LR
 
 ```mermaid
 flowchart TD
-  START["python tools/run_tests.py"] --> VER{"jiepp 1.4.0 と Jiecc 9.4.0 以上か（--version の 1 行目）"}
+  START["python tools/run_tests.py"] --> VER{"jiepp 1.4.0 と Jiecc 9.8.0 以上か（--version の 1 行目）"}
   VER -->|"いいえ"| ENV["エラー、終了コード 2"]
   VER -->|"はい"| L{"--only か --no-lint があるか"}
   L -->|"ない"| LINT["lint（tools/lint_rungiec.py）"]
@@ -93,7 +93,7 @@ flowchart TD
 - GitHub Actions の CI（`.github/workflows/ci.yml`）は Linux と Windows で、ホームページから最新の jiecc / jiepp を取得し、版の表示が `Jiecc 9.` と `jiepp 1.` で始まること（このリポジトリが確認しているメジャー版）を確認してから、`python tools/gen_arity_table.py --check`、`python -m unittest discover -s tools/ld_xml -p "test_*.py"`（LD XML 変換器の単体テスト。lxml は入れないので XSD の検査は飛ぶ）、`python tools/run_tests.py --lint-selftest`、`python tools/run_tests.py`（lint を含む）を実行する。main への push と pull request のほか、ツールはこのリポジトリと別に更新されるので毎週も実行する。
 - テスト名の接頭辞が期待を表す: `tNNN` 成功、`eNNN` 前処理エラー、`rNNN` 展開されずに残る、`fNNN` jiecc 段階のエラー（コンパイルまたは実行）。
 - `eNNN` の期待（`(* @expect pp-error ... *)` のパターン）は、jiepp の診断行（`error: PPnn` / `warning: PPnn` を含む行）だけに照合する。PP91 は `(* @expect pp-error PP91: .Rungiec ... *)` と書き、アポストロフィと括弧は `.` で表す。
-- 各テストの先頭に `(* @expect ... *)` と `(* @cycles N *)` を書く。判定は jiecc の出力文字列で行う。e / f / r では `jiecc --run` の終了コードは合否を表さない。t / x は jiecunit v8.2.0 が結果を終了コードに反映するので、出力の判定に加えて終了コード 0 も要求する。
+- 各テストの先頭に `(* @expect ... *)` と `(* @cycles N *)` を書く。判定は jiecc の出力文字列で行う。e / f / r では `jiecc --run` の終了コードは合否を表さない。t / x はランナーが `jiecc --run --cycle-time D` で実行し、標準タイマ（`TON` / `TOF` / `TP`）の時計を 1 スキャンに D だけ進める（D は 100ms か、`(* @cycle-time D *)` の値。`250ms` / `1s` のように整数と `ms` か `s`。e / f / r には書けない）。t / x は jiecunit v8.4.0 が結果を終了コードに反映するので、出力の判定に加えて終了コード 0 も要求する。
 - `tNNN` と例題の確認 `x_*` は jiecunit のテスト（`tests/support/t_jiecunit.iec` を include し、`TEST_M(<ファイル名の語幹>)` の中で `EXPECT_*` を使う。形は [AGENTS.md の「テストを追加するとき」](../AGENTS.md#テストを追加するとき)）。`@cycles N` はテストの本体を実行するスキャン数（必須で 1 以上）で、ランナーは `--max-cycles N+2` で実行し、jiecunit の `[     OK ] <名前>`・`[========] 1 tests ran.`・`[ PASSED ] 1 tests.` があり `[ FAILED ]` が無ければ成功とする。失敗した確認は `Expected` / `Actual` と `<名前>:<行>@<サイクル> <確認の名前>` の行で示される。実行の前に、確認が 1 個以上あること、`program __main__` が残っていないことなども検査する。`eNNN` / `fNNN` / `rNNN` は jiecunit を使わない。
 - jiecc の出力に `ir-audit: [ERROR]` があれば、成功を期待するテストは失敗になる。意図して期待するテストは `(* @expect run-error ir-audit: .ERROR. *)` と書く（今は該当するテストは無い）。
 - 展開後 ST に `_RUNGIEC_` で始まる名前が（コメント以外に）残っていれば、括弧の有無にかかわらず残留としてランナーが失敗にする（`rNNN` 以外）。

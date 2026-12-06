@@ -5,7 +5,6 @@
 {#include 'rungiec.iec'}
 {#include 't_jiecunit.iec'}
 DEFINE_CONFIGURATION(_JIEC_TESTNAMES_LIST_(t077_fb_call_patterns))
-{#include 't_stdfb.iec'}
 function_block Valve
 var_input Open: bool; end_var
 var_output Opened: bool; end_var

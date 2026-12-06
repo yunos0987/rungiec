@@ -5,7 +5,6 @@
 {#include 'rungiec.iec'}
 {#include 't_jiecunit.iec'}
 DEFINE_CONFIGURATION(_JIEC_TESTNAMES_LIST_(t068_traffic_light_cycle))
-{#include 't_stdfb.iec'}
 TEST_M(t068_traffic_light_cycle)
 var
     Run, Gate, NsG, NsY, NsR, EwG, EwY, EwR: bool;

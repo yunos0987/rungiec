@@ -4,7 +4,6 @@
 {#include 'rungiec.iec'}
 {#include 't_jiecunit.iec'}
 DEFINE_CONFIGURATION(_JIEC_TESTNAMES_LIST_(t116_fb_box_parallel_branch))
-{#include 't_stdfb.iec'}
 TEST_M(t116_fb_box_parallel_branch)
 var
     Pe, Pa, Pb, Yp: bool;

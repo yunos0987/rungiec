@@ -4,7 +4,6 @@
 {#include 'rungiec.iec'}
 {#include 't_jiecunit.iec'}
 DEFINE_CONFIGURATION(_JIEC_TESTNAMES_LIST_(t089_fb_in))
-{#include 't_stdfb.iec'}
 function_block PinProbe
 var_input IN: bool; end_var
 var_output Seen: bool; N: dint; end_var

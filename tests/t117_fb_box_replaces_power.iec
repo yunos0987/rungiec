@@ -4,7 +4,6 @@
 {#include 'rungiec.iec'}
 {#include 't_jiecunit.iec'}
 DEFINE_CONFIGURATION(_JIEC_TESTNAMES_LIST_(t117_fb_box_replaces_power))
-{#include 't_stdfb.iec'}
 TEST_M(t117_fb_box_replaces_power)
 var
     A, B, C, Y, Z: bool;

@@ -1,11 +1,10 @@
 (* @expect pass *)
 (* @cycles 14 *)
+(* @cycle-time 250ms *)
 (* Check for examples/on_delay_timer.iec: feeds inputs and verifies the ladder. *)
 {#include 't_jiecunit.iec'}
 DEFINE_CONFIGURATION(_JIEC_TESTNAMES_LIST_(x_on_delay_timer))
-(* The TON of t_stdfb.iec with a step of 250 ms per call: the scan where Start rises is ET = 0, so PT = T#1s elapses on the 5th scan with Start = TRUE (ET = 0, 250, 500, 750, 1000 ms). *)
-{#define T_STDFB_STEP T#250ms}
-{#include 't_stdfb.iec'}
+(* The standard TON with the clock advanced by 250 ms per scan (@cycle-time): the scan where Start rises is ET = 0, so PT = T#1s elapses on the 5th scan with Start = TRUE (ET = 0, 250, 500, 750, 1000 ms). *)
 {#include 'on_delay_timer.iec'}
 TEST_M(x_on_delay_timer)
 var

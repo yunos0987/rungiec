@@ -1,11 +1,10 @@
 (* @expect pass *)
 (* @cycles 21 *)
-(* Purpose: two-hand control. The output Run starts only when both buttons B1 and B2 are pressed within a time window: a TON (t_stdfb, PT = 300 ms, Q on the 4th scan) runs while either button is held, and Run starts only while its Q is FALSE. Run holds while both buttons are held and stops when either is released. To start again both buttons must be released: the bit Ready is set while both buttons are released and reset when Run is on, and Run starts only while Ready is TRUE. Pressing the released button again while the other is still held does not restart, after the window (scan 7) and inside it (scan 17). Ready is FALSE at the start; the first rung sets it on scan 1, where both buttons are released, before the start rung reads it (with a button held on scan 1, the first start needs both buttons released first). The window here is 300 ms of the stand-in clock (ISO 13851 uses 0.5 s). The safety function itself belongs in a safety relay or a safety PLC; this test shows the logic only. *)
+(* Purpose: two-hand control. The output Run starts only when both buttons B1 and B2 are pressed within a time window: a TON (PT = 300 ms, Q on the 4th scan) runs while either button is held, and Run starts only while its Q is FALSE. Run holds while both buttons are held and stops when either is released. To start again both buttons must be released: the bit Ready is set while both buttons are released and reset when Run is on, and Run starts only while Ready is TRUE. Pressing the released button again while the other is still held does not restart, after the window (scan 7) and inside it (scan 17). Ready is FALSE at the start; the first rung sets it on scan 1, where both buttons are released, before the start rung reads it (with a button held on scan 1, the first start needs both buttons released first). The window here is 300 ms of the virtual clock of the test runs (100 ms per scan) (ISO 13851 uses 0.5 s). The safety function itself belongs in a safety relay or a safety PLC; this test shows the logic only. *)
 (* Source: ISO 13851 (two-hand control devices), type III -- synchronous actuation of both control actuators within 0.5 s, the output stops when either is released, and both must be released before the output can be started again *)
 {#include 'rungiec.iec'}
 {#include 't_jiecunit.iec'}
 DEFINE_CONFIGURATION(_JIEC_TESTNAMES_LIST_(t104_two_hand_control))
-{#include 't_stdfb.iec'}
 TEST_M(t104_two_hand_control)
 var
     B1, B2, Run, Ready: bool;

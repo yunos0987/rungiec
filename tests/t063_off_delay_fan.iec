@@ -7,7 +7,6 @@
 {#include 'rungiec.iec'}
 {#include 't_jiecunit.iec'}
 DEFINE_CONFIGURATION(_JIEC_TESTNAMES_LIST_(t063_off_delay_fan))
-{#include 't_stdfb.iec'}
 TEST_M(t063_off_delay_fan)
 var
     Motor, Fan: bool;

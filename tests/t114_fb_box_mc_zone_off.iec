@@ -4,7 +4,6 @@
 {#include 'rungiec.iec'}
 {#include 't_jiecunit.iec'}
 DEFINE_CONFIGURATION(_JIEC_TESTNAMES_LIST_(t114_fb_box_mc_zone_off))
-{#include 't_stdfb.iec'}
 TEST_M(t114_fb_box_mc_zone_off)
 var
     Zone, Hold, Fan: bool;
