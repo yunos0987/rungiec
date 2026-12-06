@@ -118,7 +118,7 @@ MIN_JIECC = (9, 8, 0)
 # Clock step of the standard timers per scan in the t/x runs (jiecc --run --cycle-time), unless '@cycle-time' says.
 DEFAULT_CYCLE_TIME = "100ms"
 # Takes everything up to '*)' so that a malformed value ('250 ms') fails the check below instead of being ignored.
-CYCLE_TIME_RE = re.compile(r"\(\*\s*@cycle-time\b(.*?)\*\)")
+CYCLE_TIME_RE = re.compile(r"\(\*\s*@cycle-time\b(.*?)\*\)", re.DOTALL)
 TIMEOUT_SEC = 120
 # Number of jiecc runs at the same time in the example conversions, and the default and the maximum of --jobs for
 # the tests (a test runs jiepp and then jiecc, never both at once). More than 4 concurrent jiepp/jiecc processes
