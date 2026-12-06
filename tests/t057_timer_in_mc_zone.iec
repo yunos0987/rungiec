@@ -1,12 +1,11 @@
 (* @expect pass *)
 (* @cycles 15 *)
+(* @cycle-time 250ms *)
 (* Purpose: inside an MC zone, a timer called by FB_SCAN is called on every scan whatever the zone, so it keeps timing on its IN argument while the zone is OFF. A timer called by FB_IN behind a contact gets IN = FALSE while the zone is OFF, so it resets (ET = 0, Q = FALSE). *)
 {#include 'rungiec.iec'}
 {#include 't_jiecunit.iec'}
 DEFINE_CONFIGURATION(_JIEC_TESTNAMES_LIST_(t057_timer_in_mc_zone))
-(* The TON of t_stdfb.iec with a step of 250 ms per call: the scan where IN rises is ET = 0, so PT = T#1s elapses on the 5th scan with IN = TRUE (ET = 0, 250, 500, 750, 1000 ms). *)
-{#define T_STDFB_STEP T#250ms}
-{#include 't_stdfb.iec'}
+(* The standard TON with the clock advanced by 250 ms per scan (@cycle-time): the scan where IN rises is ET = 0, so PT = T#1s elapses on the 5th scan with IN = TRUE (ET = 0, 250, 500, 750, 1000 ms). *)
 TEST_M(t057_timer_in_mc_zone)
 var
     Z, Start, Lamp: bool;

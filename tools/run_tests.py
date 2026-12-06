@@ -51,7 +51,9 @@ submodule vendor/jiecunit (--jiecunit overrides the directory; a missing jiecuni
 run 'git submodule update --init'). Each t/x file includes tests/support/t_jiecunit.iec, has one
 DEFINE_CONFIGURATION(... _JIEC_TESTNAMES_LIST_(<stem>) ...) and one TEST_M(<stem>) ... END_TEST_M whose body starts with
 T_BEGIN(). The '(* @cycles N *)' header is required with N >= 1. The runner passes -D T_CYCLES=N from it and runs jiecc --run --max-cycles N+2: scans
-1..N run the test, scan N+1 ends it (EOT() in T_BEGIN()). Before running, the source (comments removed) must have
+1..N run the test, scan N+1 ends it (EOT() in T_BEGIN()). The run also gets --cycle-time D (the clock of the standard
+timers TON / TOF / TP advances by D per scan; Jiecc 9.8.0 or later): D is 100ms, or the value of the optional
+'(* @cycle-time D *)' header (a whole number with ms or s, e.g. 250ms or 1s; t/x tests only). Before running, the source (comments removed) must have
 at least one EXPECT_ / ASSERT_, exactly one T_BEGIN(), no 'program __main__' (jiecc would silently not run it under
 the configuration), and no EOT( / SKIP_TEST( of its own. The run passes when the output has no error line,
 exactly one '[========] 1 tests ran.', '[ PASSED ] 1 tests.', '[     OK ] <stem>', and no '[ FAILED ]' or
@@ -71,7 +73,7 @@ Tools: tools/jiepp and tools/jiecc under the repository root by default, or the 
 (tools/jiepp.exe and tools/jiecc.exe on Windows; not tracked by Git);
 --jiepp / --jiecc or the environment variables RUNGIEC_JIEPP / RUNGIEC_JIECC override them. The PATH is not used.
 At start the runner reads the first line of 'jiepp --version' and 'jiecc --version' and stops with exit code 2
-when it is not 'jiepp X.Y.Z' / 'Jiecc X.Y.Z' or older than MIN_JIEPP / MIN_JIECC (jiepp 1.4.0, Jiecc 9.4.0);
+when it is not 'jiepp X.Y.Z' / 'Jiecc X.Y.Z' or older than MIN_JIEPP / MIN_JIECC (jiepp 1.4.0, Jiecc 9.8.0);
 --lint-only and --lint-selftest do not run the tools and do not check them.
 jiepp runs with -Werror=undef: an identifier that is not a macro in a {#if} condition or an __assert condition
 (PP54) is a preprocessing error.
@@ -108,11 +110,15 @@ from ld_xml.omron_reader import NS as IEC10_NS, XSI_TYPE  # noqa: E402
 DEFAULT_JIEPP = os.path.join(ROOT, "tools", "jiepp")
 DEFAULT_JIECC = os.path.join(ROOT, "tools", "jiecc")
 DEFAULT_JIECUNIT = os.path.join(ROOT, "vendor", "jiecunit")
-# The oldest tools Rungiec works with: rungiec.iec needs the && / || / ! of jiepp 1.4.0, jiecc preprocesses as the
-# jiepp of its release (Jiecc 9.4.0 has jiepp 1.4.0), and jiecunit v8.2.0 needs Jiecc 9.4.0. With older tools every
-# test would fail on its own; the runner stops at the start instead.
+# The oldest tools the tests run with: rungiec.iec needs the && / || / ! of jiepp 1.4.0 (and Jiecc 9.4.0), and the
+# t/x tests run jiecc --run --cycle-time, which Jiecc 9.8.0 added (jiecunit v8.4.0 needs Jiecc 9.4.0). With older
+# tools the tests would fail on their own; the runner stops at the start instead.
 MIN_JIEPP = (1, 4, 0)
-MIN_JIECC = (9, 4, 0)
+MIN_JIECC = (9, 8, 0)
+# Clock step of the standard timers per scan in the t/x runs (jiecc --run --cycle-time), unless '@cycle-time' says.
+DEFAULT_CYCLE_TIME = "100ms"
+# Takes everything up to '*)' so that a malformed value ('250 ms') fails the check below instead of being ignored.
+CYCLE_TIME_RE = re.compile(r"\(\*\s*@cycle-time\b(.*?)\*\)", re.DOTALL)
 TIMEOUT_SEC = 120
 # Number of jiecc runs at the same time in the example conversions, and the default and the maximum of --jobs for
 # the tests (a test runs jiepp and then jiecc, never both at once). More than 4 concurrent jiepp/jiecc processes
@@ -341,6 +347,14 @@ def run_one(path, name, jiepp, jiecc, out_dir, example=False, jiecunit=None, exa
         return "an example check must be '@expect pass'"
     if (jiecunit is not None) != (kind == "pass"):
         return "'@expect pass' is for t*/x_* tests only, and a t*/x_* test must be '@expect pass'"
+    cycle_times = [v.strip() for v in CYCLE_TIME_RE.findall(header_text)]
+    if cycle_times and jiecunit is None:
+        return "'@cycle-time' is for t*/x_* tests only"
+    if len(cycle_times) > 1:
+        return "more than one '@cycle-time' header"
+    if cycle_times and not re.fullmatch(r"[1-9]\d*(?:ms|s)", cycle_times[0]):
+        return "'@cycle-time' must be a whole number with ms or s, e.g. 250ms (got %s)" % cycle_times[0]
+    cycle_time = cycle_times[0] if cycle_times else DEFAULT_CYCLE_TIME
     if jiecunit is not None:
         # parse_header defaults a missing @cycles to 1 (kept for e/f/r); a t/x test must state it, and with N < 1
         # T_BEGIN() would end the test on the first scan before any assertion ran.
@@ -391,7 +405,8 @@ def run_one(path, name, jiepp, jiecc, out_dir, example=False, jiecunit=None, exa
     if kind == "pass":
         # Scans 1..cycles run the test and scan cycles+1 ends it; +2 leaves one spare scan so that a test that
         # does not end is reported by the missing summary lines rather than cut at the last test scan.
-        rc, out, err = run_cmd([jiecc, "--run", st_path, "--max-cycles", str(cycles + 2)])
+        # --cycle-time makes the standard timers advance by a fixed time per scan instead of the wall clock.
+        rc, out, err = run_cmd([jiecc, "--run", st_path, "--max-cycles", str(cycles + 2), "--cycle-time", cycle_time])
     else:
         rc, out, err = run_cmd([jiecc, "--run", st_path, "--max-cycles", str(cycles), "--verbose"])
     text = out + err

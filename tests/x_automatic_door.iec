@@ -1,15 +1,14 @@
 (* @expect pass *)
 (* @cycles 22 *)
+(* @cycle-time 1s *)
 (* Check for examples/automatic_door.iec: feeds inputs and verifies the ladder. The inputs play the door: OpenLimit and *)
 (* ClosedLimit follow the motor outputs of the scans before. Scans 1-8: closed, a person opens it, open limit, held 3 scans *)
 (* (scans 5-7), closing. Scans 9-12: a person while closing reopens it at once. Scans 13-18: a person at the open limit *)
 (* (scan 14) restarts the hold time, so it closes at scan 18, not 16. Scans 19-22: closing to the closed limit. *)
 {#include 't_jiecunit.iec'}
 DEFINE_CONFIGURATION(_JIEC_TESTNAMES_LIST_(x_automatic_door))
-(* The TON of t_stdfb.iec with a step of 1 s per call: the call where IN rises is ET = 0, so PT = T#3s gives Q on the 4th *)
-(* call with IN TRUE. *)
-{#define T_STDFB_STEP T#1s}
-{#include 't_stdfb.iec'}
+(* The standard TON with the clock advanced by 1 s per scan (@cycle-time): the scan where IN rises is ET = 0, so PT = T#3s *)
+(* gives Q on the 4th scan with IN TRUE. *)
 {#include 'automatic_door.iec'}
 TEST_M(x_automatic_door)
 var

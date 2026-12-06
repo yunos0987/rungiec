@@ -6,7 +6,6 @@
 {#include 'rungiec.iec'}
 {#include 't_jiecunit.iec'}
 DEFINE_CONFIGURATION(_JIEC_TESTNAMES_LIST_(t064_one_shot_pulse))
-{#include 't_stdfb.iec'}
 TEST_M(t064_one_shot_pulse)
 var
     Sensor, Blow, OnEdge, OffEdge: bool;

@@ -5,7 +5,6 @@
 {#include 'rungiec.iec'}
 {#include 't_jiecunit.iec'}
 DEFINE_CONFIGURATION(_JIEC_TESTNAMES_LIST_(t076_watchdog_heartbeat))
-{#include 't_stdfb.iec'}
 TEST_M(t076_watchdog_heartbeat)
 var
     Hb, Cmd, Reset, Kick, NoBeat, WdFault, Out, Alarm: bool;

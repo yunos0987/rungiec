@@ -4,7 +4,6 @@
 {#include 'rungiec.iec'}
 {#include 't_jiecunit.iec'}
 DEFINE_CONFIGURATION(_JIEC_TESTNAMES_LIST_(t115_fbt_boxes))
-{#include 't_stdfb.iec'}
 function_block CallCount
 var_output n: dint; end_var
 n := n + 1;

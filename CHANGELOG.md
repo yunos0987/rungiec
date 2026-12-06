@@ -2,6 +2,22 @@
 
 0.2.0 以降の変更を記録します。0.2.0 は最初の公開版です。
 
+## 0.10.0 (2026-12-06)
+
+`RUNGIEC_VERSION` は 1000 です。マクロ（`rungiec.iec` などを include して使うとき）に必要なツールは jiepp 1.4.0 と Jiecc 9.4.0 のままです。テストの実行には Jiecc 9.8.0 以上が必要になりました（下の「テスト」）。全テストが通ることを、jiepp 1.6.0 を同梱する Jiecc 9.8.0 と、jiepp 1.6.1 を同梱する Jiecc 9.10.0 で確認しました。Jiecc 9.4.0（jiepp 1.4.0）では、t / x 以外のテストと例題の変換が通ることを確認しました。
+
+### テスト / Tests
+
+- Jiecc 9.10.0（jiepp 1.6.1）でテストが通るようにしました。Jiecc 9.10.0 では、0.8.0 のテストのうち 130 件が失敗していました。
+- テストの枠組み jiecunit（git submodule の `vendor/jiecunit`）を v8.4.0 にしました。jiecunit v8.2.0 以前は、Jiecc 9.10.0 の `jiecc --run` で `bool_to_string` が `DUPLICATE_SYMBOL` になり、t / x のテストを実行できません。
+- タイマのテストは、jiecc の組み込みの `TON` / `TOF` / `TP` を使うようにしました。Jiecc 9.10.0 は、テストが定義していた代用の `TON` を `DUPLICATE_SYMBOL` にします。ランナー `tools/run_tests.py` は t / x のテストを `jiecc --run --cycle-time 100ms`（Jiecc 9.8.0 で加わった仮想クロック）で実行するので、タイマは 1 スキャンに 100 ms 進み、結果は実行速度に左右されません。1 スキャンの時間は、テストのヘッダ `(* @cycle-time 250ms *)` で変えられます（t / x だけ。これまでの `{#define T_STDFB_STEP ...}` の代わり。`t057`、`x_on_delay_timer`、`x_automatic_door`、`x_traffic_light` が使います）。`tests/support/t_stdfb.iec` には、IEC に無い積算タイマ `TONR` の代用品だけを残しました。
+- ランナーが求める jiecc の版を Jiecc 9.8.0 以上にしました（`MIN_JIECC`。jiepp は 1.4.0 以上のまま）。
+- Git で追跡する `tests/expanded` の出力は、`f020`・`f025`・`f026` の 3 件で、代用品の include を外した分だけ展開後の ST が短くなり、`.run.txt` の行番号が変わりました。ほかの出力は Jiecc 9.10.0（jiepp 1.6.1）でも変わりません。
+
+### 文書 / Documentation
+
+- jiecunit v8.4.0、テストに必要な Jiecc 9.8.0、確認した版、`@cycle-time` とタイマの扱いを README・AGENTS.md・CONTRIBUTING.md・`docs/DESIGN.md`・`docs/TESTING.md` に書きました。`docs/REFERENCE.md` のバージョンの表を 0.10.0 にしました。
+
 ## 0.8.0 (2026-11-28)
 
 `RUNGIEC_VERSION` は 800 です。必要なツールは jiepp 1.4.0 と Jiecc 9.4.0 のままで、Jiecc 9.4.0・9.6.0 と、jiepp 1.6.0 を同梱する Jiecc 9.8.0 で全テストが通ることを確認しました。

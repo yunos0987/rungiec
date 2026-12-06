@@ -5,7 +5,6 @@
 {#include 'rungiec.iec'}
 {#include 't_jiecunit.iec'}
 DEFINE_CONFIGURATION(_JIEC_TESTNAMES_LIST_(t080_star_delta_start))
-{#include 't_stdfb.iec'}
 TEST_M(t080_star_delta_start)
 var
     Start, Stop, Req, StarDone, KM1, KMY, KMD, KMYFb, KMDFb, Fault: bool;
