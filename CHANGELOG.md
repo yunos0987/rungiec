@@ -132,7 +132,7 @@
 
 ### ラダー図 XML の変換器 / LD XML converter
 
-- `tools/xml2rungiec.py` は IEC 61131-10 の LD XML（Omron Sysmac Studio の書き出しを含む）のラダー図を Rungiec の断片にし、`tools/rungiec2xml.py` は断片を標準の LD XML に戻します。ラングごとにアスキーアートのコメントを付け、変換できないラングは `(* @skipped N 理由 *)` のコメントで数えます。`tools/ld_xml_roundtrip.py` が往復を検査し、単体テストは `python -m unittest discover -s tools/ld_xml -p "test_*.py"` で実行します（標準ライブラリのみ。XSD の検査にだけ任意で lxml を使います）。
+- `tools/xml2rungiec.py` は IEC 61131-10 の LD XML のラダー図を Rungiec の断片にし、`tools/rungiec2xml.py` は断片を標準の LD XML に戻します。ラングごとにアスキーアートのコメントを付け、変換できないラングは `(* @skipped N 理由 *)` のコメントで数えます。`tools/ld_xml_roundtrip.py` が往復を検査し、単体テストは `python -m unittest discover -s tools/ld_xml -p "test_*.py"` で実行します（標準ライブラリのみ。XSD の検査にだけ任意で lxml を使います）。
 
 ### テストと例題 / Tests and examples
 

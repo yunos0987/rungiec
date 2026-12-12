@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Convert the LD bodies of an IEC 61131-10 XML file (Omron Sysmac Studio export or standard) to Rungiec fragments.
+"""Convert the LD bodies of an IEC 61131-10 XML file (standard or with the Omron extension) to Rungiec fragments.
 
 usage: python tools/xml2rungiec.py IN.xml --out DIR
 

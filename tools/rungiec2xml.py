@@ -6,8 +6,8 @@ usage: python tools/rungiec2xml.py DIR/rungiec --out FILE.xml [--creation-date I
 One Program <pou>_<section> per fragment, one Rung per '(* @rung N *)' unit. JMP(L) becomes a Jump object and LABEL(L) the label attribute of the Rung of its unit; the LABEL
 after a '(* @label N *)' marker (the label of a rung that was not converted) becomes a Rung with the label and
 the two rails only (counted as label_only_rungs, not as units). BEGIN_MC(cond...) becomes a rung with the
-conditions and an MC block (inputs In and MCNo), END_MC() a rung with an MCR block (inputs EN and MCNo), the way
-Omron Sysmac Studio writes master control; MCNo is the nesting depth of the region in the body (0 for the
+conditions and an MC block (inputs In and MCNo), END_MC() a rung with an MCR block (inputs EN and MCNo), the
+form of the Omron MC and MCR instructions; MCNo is the nesting depth of the region in the body (0 for the
 outermost, up to 14). Rungs with ST_EXEC have no standard form: they are skipped and counted (the summary prints
 "st-exec-no-standard-form") and the run ends with exit 1, like any other unit that cannot be written. Everything
 skipped is listed in FILE.report.json with the mapping of every written rung to its source body and rung.

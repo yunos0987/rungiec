@@ -171,7 +171,7 @@ jiepp と jiecc の入手と版は [README の「必要なツール」](../READM
 
 ## LD XML 変換器のテスト
 
-`tools/xml2rungiec.py` と `tools/rungiec2xml.py`（`tools/ld_xml/` が本体）は、IEC 61131-10 の LD XML（Omron の Sysmac Studio（https://www.ia.omron.com/sysmac/ ）の書き出しを含む）と Rungiec の断片を相互に変換する。変換器は jiepp も jiecc も使わない。下の単体テストは `run_tests.py` では実行しない（`run_tests.py` は、例題の LD XML の往復の検査に `xml2rungiec.py` を使う。上の「LD モードの変換の検査」）。
+`tools/xml2rungiec.py` と `tools/rungiec2xml.py`（`tools/ld_xml/` が本体）は、IEC 61131-10 の LD XML と Rungiec の断片を相互に変換する。変換器は jiepp も jiecc も使わない。下の単体テストは `run_tests.py` では実行しない（`run_tests.py` は、例題の LD XML の往復の検査に `xml2rungiec.py` を使う。上の「LD モードの変換の検査」）。
 
 単体テストはリポジトリルートで実行する。小さな手組みのラングで、読み書き、アスキーアート、往復の一致を確認する。
 

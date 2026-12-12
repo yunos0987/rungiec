@@ -1,6 +1,6 @@
 """LD XML <-> Rungiec converter (v1).
 
-xml2rungiec: Omron Sysmac Studio (or standard IEC 61131-10) LD XML -> Rungiec fragments.
+xml2rungiec: IEC 61131-10 LD XML (standard or with the Omron extension) -> Rungiec fragments.
 rungiec2xml: Rungiec fragments -> standard IEC 61131-10 LD XML.
 Both directions share the rung graph and canonical form of model.py.
 """
