@@ -1,4 +1,4 @@
-"""Read LD rungs of an IEC 61131-10 XML file (Omron Sysmac Studio export or standard) into rung graphs.
+"""Read LD rungs of an IEC 61131-10 XML file (standard or with the Omron extension) into rung graphs.
 
 iterparse only: each Rung element is converted and cleared. The reader yields one RungResult per Rung of an LD
 body; the result is either an SP tree (with the unpowered elements and the comment) or a skip reason.

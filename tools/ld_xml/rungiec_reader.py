@@ -256,7 +256,7 @@ def unit_label(unit):
 
 
 def mc_rung(node, frag):
-    """(tree, unpowered) of a BEGIN_MC(cond...) / END_MC() unit, in the form Omron writes: the MC block (In = the
+    """(tree, unpowered) of a BEGIN_MC(cond...) / END_MC() unit, in the Omron form: the MC block (In = the
     power of the conditions, MCNo = the nesting depth, 0-based) or the MCR block (EN = the left rail). The depth is
     counted in frag.mc_depth; a BEGIN_MC counts even when it cannot be written, so that its END_MC stays paired.
     BEGIN_MC(CONTACT(true)) is the form xml2rungiec writes for an MC without condition: no contact is written."""
