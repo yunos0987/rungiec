@@ -86,7 +86,7 @@ flowchart TD
   LDX --> RES["RESULT 行。失敗か lint の指摘があれば終了コード 1"]
 ```
 
-- テストは 219 本（`tests/` の t 115、e 70、f 20、r 2 の 207 本と、例題の確認 x 12 本）。
+- テストは 219 本（`tests/` の t 115、e 70、f 20、r 2 の 207 本と、例題の確認 x 12 本）。番号は種類（t / e / f / r）ごとの通し番号で、消したテストの番号は使い直さないので欠けがある（今は e007、e014、e015、e032、f003、f008〜f011、f016、t016、t022）。新しいテストには、その種類の最大の番号の次を使う。
 - `--only` が無いとき、ランナーは全例題を LD モードでも 4 ターゲットで変換する（`jiecc examples/<名前>.iec -I . -D RUNGIEC_LD -P -nC -t <t> -o <xml>`。ST モードの変換と同じく同時に 2 本まで）。確認すること: (1) 終了コード 0 で error / warning の行が無い、(2) `xml.etree` で読める、(3) 本文が LD だけ（`<BodyContent xsi:type="LD">` が 1 個。keyence は jiecc が END / ENDH のラングの本文を追加するので 2 個で、比べるのは最初の 1 個）で、`<FunctionBlock name="<名前>">` があり、作業変数の ST（`RungiecAcc`）が無い、(4) 最初の LD の本文が期待値ファイル `tests/expanded/<名前>.ld.xml`（omron の XML。Git で追跡する）の本文と同じで、ほかの 3 ターゲットの本文も omron と同じ（`ContentHeader` の `creationDateTime` は比べない）、(5) IEC 61131-10 の XSD があり lxml が入っていれば XSD に合う（XSD は環境変数 `RUNGIEC_IEC10_XSD` のパス、無ければ `tools/IEC61131_10_Ed1_0.xsd`。`ST_EXEC` を使う例題は `smcext:InlineST` が XSD に無いので外し、`XSD SKIP` の行を出す。検査しないときは `XSD NOT RUN (...)` の行を出し、合否に数えない）、(6) `tools/xml2rungiec.py` で omron の XML を断片に戻し、断片と例題を ST モードで展開した、`BEGIN_RUNGIEC()` の初期化文の後から POU の終わりまでが、コメントを除き空白をまとめて同じ。xml2rungiec が全部を断片にできない例題は、理由を付けて `tools/run_tests.py` の `LD_ROUNDTRIP_SKIP` に並べる（並べた例題が全部を断片にできたとき、並べていない例題ができなかったときは失敗）。結果は `LD XML: 48 of 48 ...` と `LD ROUNDTRIP: ...` の行に出る（失敗は failed に数える）。
 - ランナーは期待値ファイル `tests/expanded/<名前>.ld.xml` を書き換えない。本文が違うとき・ファイルが無いときは、omron の XML を `tests/expanded/<名前>.ld.xml.new`（Git で追跡しない）に書いて失敗にする。中身を確認してから `<名前>.ld.xml` に置き換える。一致すると `.new` を消す。
 - jiepp に LD モードの組み込み（`__xmlattr` など）が無いと、LD モードの変換は `rungiec.iec` のエラー `Rungiec LD mode needs a jiepp with the XML and argument built-ins ...` で全部失敗する。
@@ -133,7 +133,7 @@ flowchart TD
 1. 終了コード 0 で、error / warning の行が無い。
 2. `xml.etree` で XML として読める。
 3. 本文が LD だけ。`<BodyContent xsi:type="LD">` が 1 個（keyence は 2 個。jiecc が END と ENDH のラングを入れた本文を追加するので、比べるのは最初の 1 個。`tools/run_tests.py` の `LD_BODY_COUNTS`）、`<FunctionBlock name="<名前>">` があり、ST モードの作業変数（`RungiecAcc`）が無い。
-4. omron の最初の LD の本文が、期待値ファイル `tests/expanded/<名前>.ld.xml` の本文と同じ（`xml.etree` が書き出した `<BodyContent>` の文字列どうしで比べる。`ContentHeader` の `creationDateTime` は比べない）。ほかの 3 ターゲットの本文も omron と同じ。
+4. omron の最初の LD の本文が、期待値ファイル `tests/expanded/<名前>.ld.xml` の本文と同じ（`xml.etree` が書き出した `<BodyContent>` の文字列どうしで比べる。`ContentHeader` の `creationDateTime` は比べない）。ほかの 3 ターゲットの本文も omron と同じ。omron の変換が失敗したときは、ほかの 3 ターゲットの本文を比べずに `NOT COMPARED` の行を、6 の往復は `NOT RUN` の行を出す（失敗は omron の 1 件だけに数える）。
 5. IEC 61131-10 の XSD があり、lxml が入っていれば、XSD に合う。XSD は環境変数 `RUNGIEC_IEC10_XSD` のパスで、無ければ `tools/IEC61131_10_Ed1_0.xsd`（入手は [README の「ツールの入手」](../README.md#ツールの入手)）。`ST_EXEC` を使う例題（ソースのコメントを除いた `ST_EXEC(` で見分ける。今は `parts_counter`）は、`smcext:InlineST` が XSD に無いので外し、`XSD SKIP examples/<名前>.iec: ...` の行を出す。どちらかが無ければ `XSD NOT RUN (...)` の行を 1 行出し、合否に数えない。
 6. 往復: `tools/xml2rungiec.py` で omron の XML を Rungiec の断片に戻し、`tools/ld_xml_roundtrip.py` の `wrap()` で POU に包む。断片と例題を jiepp（`-P -nC -Werror=undef`、t / x と同じ定義済みの macro の `-include`）で ST モードに展開し、`BEGIN_RUNGIEC()` の初期化文（7 つの代入の並び。ちょうど 1 つ）の後から最初の `end_function_block` / `end_program` / `end_function` までを、コメントを除き空白をまとめて比べる。切り出しが作業変数 `RungiecAcc` を含まなければ失敗にする（両方が空で一致するのを防ぐ）。
 
@@ -182,12 +182,12 @@ python -m unittest discover -s tools/ld_xml -p "test_*.py"
 - IEC 61131-10 の XSD（環境変数 `RUNGIEC_IEC10_XSD` のパス、無ければ `tools/IEC61131_10_Ed1_0.xsd`）があり、lxml が入っていれば、書き出した XML を XSD で検査するテストも動く。どちらかが無ければそのテストだけを飛ばす（結果の行に `skipped=1` と出る）。`RUNGIEC_IEC10_XSD` がファイルでないパスを指すときは、飛ばさずに失敗にする。CI は XSD も lxml も入れないので飛ばす。
 - ラダー図のアスキーアートの記号は AGENTS.md の「図の書き方」と同じで、列の検査（`ascii_art.alignment_problems`）が分岐の縦線と接点の縦線を区別して揃いを確認する。オペランドの名前は XML のまま写すので、日本語の名前は全角として列を数える。
 
-実際の XML での往復の検査は `tools/ld_xml_roundtrip.py` で行う（lxml と XSD が必要）。
+実際の XML での往復の検査は `tools/ld_xml_roundtrip.py` で行う（XSD の検査には lxml と XSD が必要）。XSD は `--xsd` で指定し、省けばテストランナーと同じく環境変数 `RUNGIEC_IEC10_XSD`、無ければ `tools/IEC61131_10_Ed1_0.xsd` を使う（`ld_xml.common.find_xsd`）。
 
 ```
-python tools/ld_xml_roundtrip.py IN.xml --out DIR --xsd tools/IEC61131_10_Ed1_0.xsd --jiepp tools/jiepp.exe
+python tools/ld_xml_roundtrip.py IN.xml --out DIR --jiepp tools/jiepp.exe
 ```
 
 - XML を Rungiec の断片にして標準の XML に戻し、次を確認する: 戻した XML が XSD に合い、IEC の名前空間の外の要素や `AddData` が無いこと、断片にしたラングを戻して読み直した形が元と同じこと、元の XML のラング数と変換の数が合うこと、`(* @skipped N 理由 *)` のコメントが変換しなかったラングと合うこと。`--jiepp` を付けると、断片を jiepp で展開して診断・`{#` の残り・`_RUNGIEC_` の残りが無く、lint の指摘も無いことを確認する。
-- 終了コード 0 はすべて成功、1 は失敗、2 は入力が読めない、3 は他は成功だが lxml が無い・`--jiepp` が無いなどで検査の一部を実行していない。結果は `DIR/roundtrip.json`。`ST_EXEC` を含むラングには標準の XML の形が無いので戻せず、`reverse_skips_0` が失敗として残る。
+- 終了コード 0 はすべて成功、1 は失敗、2 は入力が読めない、または `--xsd` か `RUNGIEC_IEC10_XSD` のパスがファイルでない、3 は他は成功だが lxml か XSD が無い・`--jiepp` が無いなどで検査の一部を実行していない。結果は `DIR/roundtrip.json`。`ST_EXEC` を含むラングには標準の XML の形が無いので戻せず、`reverse_skips_0` が失敗として残る。
 - Omron の Jump は `JMP()` に、Label は `LABEL()` に変換する。この断片は `jiecc -t omron` / `-t keyence` / `-t mitsubishi` では前処理エラー PP91 になる（`-t codesys` では通る）。変換器が標準の XML を書き出すのは `rungiec2xml.py` で、jiecc を使わない。

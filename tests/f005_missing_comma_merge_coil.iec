@@ -12,6 +12,8 @@ end_var
 RUNGIEC_VAR()
 BEGIN_RUNGIEC()
 (*  |--+--| A |--+--( Y )--|   comma missing after PARALLEL  *)
+(*  |  |         |         |  *)
+(*  |  +--| B |--+         |  *)
 RUNG(PARALLEL(CONTACT(A), CONTACT(B)) COIL(Y))
 END_RUNGIEC()
 end_program

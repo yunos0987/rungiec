@@ -2,6 +2,31 @@
 
 0.2.0 以降の変更を記録します。0.2.0 は最初の公開版です。
 
+## 未リリース / Unreleased
+
+マクロ（`rungiec.iec`、`rungiec_st.iec`、`rungiec_ld.iec`）は 0.10.0 から変わりません（`RUNGIEC_VERSION` は 1000 のまま）。全テストが通ることを、jiepp 1.6.1 を同梱する Jiecc 9.12.0 でも確認しました。
+
+### ツール / Tools
+
+- `tools/run_tests.py` は、テストの `(* @expect 種別 *)` の種別（`pass` / `pp-error` / `run-error` / `residual`）を、jiepp を実行する前に確かめます。綴りの誤りは `unknown @expect kind` の失敗になります（これまでは jiepp や jiecc を実行した後で判定し、別の失敗の理由に隠れることがありました）。
+- 例題の LD モードの変換で `-t omron` が失敗したとき、`tools/run_tests.py` は失敗をその 1 件だけに数え、ほかの 3 ターゲットの本文の比較は `NOT COMPARED`、往復の検査は `NOT RUN` の行にします（これまでは同じ原因で失敗を 5 件数えていました）。
+- `tools/gen_arity_table.py --check` は、表の範囲の外に書いた表の名前の define（`_RUNGIEC_SERIES_33`、`_RUNGIEC_IS_NODE_650` など）も失敗にします。`--check` / `--nodes` / `--ld` を組み合わせたときと、その 3 つに 32 以外の `--max` を付けたときは、引数の誤り（終了コード 2）にします（これまでは片方を黙って無視していました）。
+- `tools/ld_xml_roundtrip.py` の `--xsd` を省けるようにしました。省くと、テストランナーと同じく環境変数 `RUNGIEC_IEC10_XSD`、無ければ `tools/IEC61131_10_Ed1_0.xsd` を使い、どちらも無ければ XSD の検査を `NOT RUN`（終了コード 3）にします。`--xsd` か `RUNGIEC_IEC10_XSD` のパスがファイルでなければ終了コード 2 です。
+- `tools/xml2rungiec.py` は、ラングの変換中の例外（変換器の不具合）を、例外の名前とメッセージだけでなくトレースバックごと出力と `xml2rungiec.json` に残します。
+
+### テスト / Tests
+
+- `t030` の利用者の関数 `Add` を `AddInts` に改めました。jiecc が標準の汎用関数 `add` を定義するようになり、`jiecc --run` では標準の POU と同じ名前の POU が `DUPLICATE_SYMBOL` になるためです。
+- `f005` と `f024` のラダー図のコメントを、直後のマクロに合わせました（`f005` は並列の枝 `B`、`f024` は `RUNG` の中に書いた `LABEL(Skip)`）。Git で追跡する `f005` と `f024` の展開後の ST はコメントの分だけ変わり、`f005` の実行ログはエラーの行番号が変わりました。
+
+### 文書 / Documentation
+
+- 確認した版に Jiecc 9.12.0 を加えました（README・AGENTS.md・`docs/DESIGN.md`）。
+- AGENTS.md の「図の書き方」に、誤りを試すテストで `RUNG` などの子に書いた `LABEL(L)` の記法 `--<L:>--` を加えました。
+- テストの番号は種類ごとの通し番号で、消したテストの番号は使い直さないことと、今の欠番を `docs/TESTING.md`・`docs/DESIGN.md`・AGENTS.md に書きました。
+- `docs/DESIGN.md` の lint の規則 LN4 の説明に、検査している `xor` を加え、LD モードでもエッジのスロットの上限 `RUNGIEC_EDGE_MAX` を検査する理由を書きました。
+- `tools/ld_xml` の変換器の入力を、形式（IEC 61131-10 の LD XML。標準の形と Omron の拡張の形）で説明するようにしました。
+
 ## 0.10.0 (2026-12-06)
 
 `RUNGIEC_VERSION` は 1000 です。マクロ（`rungiec.iec` などを include して使うとき）に必要なツールは jiepp 1.4.0 と Jiecc 9.4.0 のままです。テストの実行には Jiecc 9.8.0 以上が必要になりました（下の「テスト」）。全テストが通ることを、jiepp 1.6.0 を同梱する Jiecc 9.8.0 と、jiepp 1.6.1 を同梱する Jiecc 9.10.0 で確認しました。Jiecc 9.4.0（jiepp 1.4.0）では、t / x 以外のテストと例題の変換が通ることを確認しました。

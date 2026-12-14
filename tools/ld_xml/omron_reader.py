@@ -4,6 +4,7 @@ iterparse only: each Rung element is converted and cleared. The reader yields on
 body; the result is either an SP tree (with the unpowered elements and the comment) or a skip reason.
 """
 
+import traceback
 import xml.etree.ElementTree as ET
 
 from . import model, st_text
@@ -640,10 +641,12 @@ def parse_rung(el, body, ordinal):
         res.comments = comments
         res.label = el.get("label") or None
         build_rung(objs, comments, res, issues)
-    except Exception as exc:  # one rung must not stop the conversion
+    except Exception:  # one rung must not stop the conversion
+        # An exception here is a bug of the reader: keep the traceback (xml2rungiec prints it and writes it to
+        # xml2rungiec.json), its last line is the exception.
         res.status = "error"
         res.reason = "error"
-        res.detail = "%s: %s" % (type(exc).__name__, exc)
+        res.detail = traceback.format_exc().rstrip()
         res.tree = None
         return res
     first = pick(issues)

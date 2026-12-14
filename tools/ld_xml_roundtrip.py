@@ -2,13 +2,15 @@
 """Round trip of an LD XML file through Rungiec: forward, reverse, xsd validation, comparison, rung count and
 (with --jiepp) jiepp expansion and lint of every fragment.
 
-usage: python tools/ld_xml_roundtrip.py IN.xml --out DIR --xsd XSD [--jiepp PATH] [--rungiec-root DIR]
+usage: python tools/ld_xml_roundtrip.py IN.xml --out DIR [--xsd XSD] [--jiepp PATH] [--rungiec-root DIR]
                                          [--creation-date ISO]
 
 Steps:
   1. xml2rungiec IN.xml -> DIR/rungiec/*.iec, DIR/xml2rungiec.json
   2. rungiec2xml DIR/rungiec -> DIR/standard.xml, DIR/standard.report.json
   3. xsd validation of DIR/standard.xml (lxml), no element outside the IEC namespace, no AddData, no 'smcext'
+     (without --xsd the XSD is found as by the test runner: ld_xml.common.find_xsd, the environment variable
+     RUNGIEC_IEC10_XSD, else tools/IEC61131_10_Ed1_0.xsd)
   4. canonical form of every forward-converted rung == canonical form of the regenerated rung read back
   5. an independent count of the Rung elements of IN.xml == total_rungs of step 1
      (and, with step 1: the '(* @skipped N <reason> *)' markers of the fragments, read by ld_xml.rungiec_reader ==
@@ -22,7 +24,8 @@ Steps:
 Writes DIR/roundtrip.json.
 
 Exit codes: 0 = every check passed; 1 = a check failed (the failed checks are printed); 2 = the input could not be
-read; 3 = the other checks passed but a check was not run (lxml missing: "xsd validation NOT RUN", or no --jiepp, or a --jiepp path that does not exist).
+read, or the XSD named by --xsd or RUNGIEC_IEC10_XSD is not a file; 3 = the other checks passed but a check was not
+run (lxml missing or no XSD found: "xsd validation NOT RUN", or no --jiepp, or a --jiepp path that does not exist).
 """
 
 import sys
@@ -45,6 +48,7 @@ import lint_rungiec  # noqa: E402
 import rungiec2xml  # noqa: E402
 import xml2rungiec  # noqa: E402
 from ld_xml import compare, omron_reader, rungiec_reader, st_text  # noqa: E402
+from ld_xml.common import XSD_ENV, find_xsd  # noqa: E402
 from ld_xml.omron_reader import LD_BODY_TYPES, XSI_TYPE  # noqa: E402
 from ld_xml.to_rungiec import BODY_SKIPS  # noqa: E402  (reasons of a body skipped whole)
 
@@ -224,11 +228,24 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description="LD XML -> Rungiec -> standard LD XML round trip")
     parser.add_argument("input")
     parser.add_argument("--out", required=True)
-    parser.add_argument("--xsd", required=True)
+    parser.add_argument("--xsd", default=None,
+                        help="the IEC 61131-10 XSD (default: RUNGIEC_IEC10_XSD, else tools/IEC61131_10_Ed1_0.xsd)")
     parser.add_argument("--jiepp", default=None)
     parser.add_argument("--rungiec-root", default=os.path.dirname(TOOLS))
     parser.add_argument("--creation-date", default="2000-01-01T00:00:00Z")
     args = parser.parse_args(argv)
+    # The XSD: --xsd, else the one the test runner uses. A path that names no file is an error (exit 2); no XSD at
+    # all leaves the xsd check not run (exit 3), as without lxml.
+    if args.xsd:
+        xsd_path, xsd_reason = args.xsd, None
+        if not os.path.isfile(args.xsd):
+            print("ERROR: --xsd %s is not a file" % args.xsd)
+            return 2
+    else:
+        xsd_path, xsd_reason = find_xsd()
+        if xsd_path is None and os.environ.get(XSD_ENV):
+            print("ERROR: %s" % xsd_reason)
+            return 2
     t0 = time.time()
     out = {"input": os.path.basename(args.input), "checks": {}, "elapsed_s": {}}
     checks = out["checks"]
@@ -293,11 +310,11 @@ def main(argv=None):
         rev["units"] == counts["converted"]
 
     t = time.time()
-    xsd = compare.validate_xsd(xml_path, args.xsd)
+    xsd = compare.validate_xsd(xml_path, xsd_path) if xsd_path else None
     if xsd is None:
-        out["xsd"] = "NOT RUN (lxml missing)"
+        out["xsd"] = "NOT RUN (%s)" % ("lxml missing" if xsd_path else xsd_reason)
         checks["xsd_errors_0"] = None
-        print("xsd validation NOT RUN")
+        print("xsd validation NOT RUN: %s" % ("lxml missing" if xsd_path else xsd_reason))
     else:
         out["xsd"] = {"errors": xsd[0], "first_errors": xsd[1]}
         checks["xsd_errors_0"] = xsd[0] == 0
