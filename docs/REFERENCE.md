@@ -934,6 +934,7 @@ include の前に `{#define}` するか、`-D` で指定する。両方を同時
 | FUNCTION（`RUNGIEC_VAR_NOEDGE()`）でエッジ接点 | コンパイル | `RungiecPrev` が未定義 |
 | FUNCTION で `RUNGIEC_VAR()` / `RUNGIEC_VAR_TEMP()` を使う | なし | 前値が呼び出しごとに消え、エッジ接点がエラーにならずにレベル接点になる |
 | カンマの代わりに演算子（`CONTACT(A) and B`） | なし | 警告なしに 1 つの式にまとめられる。エッジ接点では前値が壊れる（[「カンマと `RUNG` の書き間違い」](GUIDE.md#カンマと-rung-の書き間違い)） |
+| 1 つのファイルのネットワークが多く、展開の量が jiepp の上限を超える | 前処理 | jiepp の PP64 `Maximum expansion steps exceeded`。接点 4 個（並列を含む）とコイル 1 個の `RUNG` では、jiepp 1.6.1 の既定の上限（16777216）で、ST モードは約 1600 本、LD モードは約 900 本で超える（要素の数で変わる）。ファイルを分けるか、jiepp・jiecc の `--max-expansion-steps N` で上限を上げる |
 
 LD モードだけのもの（[GUIDE の「LD モードの制約」](GUIDE.md#ld-モードの制約)）:
 
@@ -951,6 +952,7 @@ LD モードだけのもの（[GUIDE の「LD モードの制約」](GUIDE.md#ld
 | `-P` か `-nC` を付けずに変換する | なし | 行マーカーやコメントが `<BodyContent>` の中に残る（jiecc は `{ld}` の本文を検査しない） |
 | `RUNGIEC_VAR_NOEDGE()` の POU のエッジ接点・遷移コイル | なし | `edge="rising"` などの XML を出す（ST モードは `f002` のコンパイルエラー） |
 | DSL を使う POU で、`RUNGIEC_VAR*()` の前か `END_RUNGIEC()` の後に利用者の文を書く | なし | その文が `{ld}` の外の ST の本文になり、LD と ST の本文が 1 つの POU に混ざった XML を jiecc が出す。lint の LN24 は両モードで指摘する |
+| ネットワークとネットワークの間に利用者の ST の文を書く | なし | 文が `<BodyContent xsi:type="LD">` の中に、そのまま文字として残った XML を jiecc が出す（ST モードでは毎スキャン実行する。`t097`）。lint も指摘しない |
 
 ## IEC との差異
 
