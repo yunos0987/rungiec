@@ -561,7 +561,7 @@ MC 領域が OFF のとき（`BEGIN_MC` の条件が FALSE の間、対の `END_
 | `RISE_COIL` / `FALL_COIL` | 前値を更新する。領域の境界（レールの立ち上がり・立ち下がり）のスキャンでパルスを書く |
 
 - MC は IEC 61131-3 に無い DSL の拡張。確認は `tests/t047_mc_zone.iec`、`tests/t054_fb_scan.iec`、`tests/t055_boxes_rail_off.iec`、`tests/t057_timer_in_mc_zone.iec`。
-- 領域 OFF でも実行されるもの: `*_SCAN` / `*_IN` / `*_BOX`、接点のオペランドに書いた関数の呼び出し、ネットワークの間に書いた利用者の ST の文。接点のオペランドはパワーに関係なく毎スキャン評価するので、`CONTACT(Fn(x))` や `GT_CONTACT(Calc(a), 3)` の関数は領域 OFF でも呼ばれる。副作用のある関数はオペランドに書かず、パワーで呼び分けるボックス（`FUN_EXEC` など）で呼ぶ。MC 領域の中でも、ネットワークとネットワークの間に書いた利用者の ST の文（FB の呼び出し・代入）は MC の影響を受けず、領域 OFF でも毎スキャン実行される（`tests/t097_st_exec_rail_off.iec`）。
+- 領域 OFF でも実行されるもの: `*_SCAN` / `*_IN` / `*_BOX`、接点のオペランドに書いた関数の呼び出し、ネットワークの間に書いた利用者の ST の文。接点のオペランドはパワーに関係なく毎スキャン評価するので、`CONTACT(Fn(x))` や `GT_CONTACT(Calc(a), 3)` の関数は領域 OFF でも呼ばれる。副作用のある関数はオペランドに書かず、パワーで呼び分けるボックス（`FUN_EXEC` など）で呼ぶ。MC 領域の中でも、ネットワークとネットワークの間に書いた利用者の ST の文（FB の呼び出し・代入）は MC の影響を受けず、領域 OFF でも毎スキャン実行される（`tests/t097_st_exec_rail_off.iec`）。ネットワークの間の ST の文は ST モードだけで、LD モードでは書けない（[GUIDE の「LD モードの制約」](GUIDE.md#ld-モードの制約)）。
 - `RETURN()` と `JMP()` のスキップされたネットワークのエッジ前値は更新されない。エッジ接点がスキップされると、立ち上がりを 1 スキャン遅れて見ることがある（`tests/t049_return_fb_function.iec`）。`RISE_COIL` / `FALL_COIL` が飛ばされると書き込み先の変数は前回の値のままなので、パルスが 1 スキャンより長く残ることがある（三菱の PLS を CJ で飛ばしたときと同じ。SH-081266ENG p.192）。`if` で包んだラングも同じ。
 
 Omron NJ/NX シリーズの MC / MCR 命令（NJ/NX シリーズ 命令リファレンスの MC / MCR）との比較。MC 領域が OFF のとき、次は同じ動作になる:
@@ -934,7 +934,7 @@ include の前に `{#define}` するか、`-D` で指定する。両方を同時
 | FUNCTION（`RUNGIEC_VAR_NOEDGE()`）でエッジ接点 | コンパイル | `RungiecPrev` が未定義 |
 | FUNCTION で `RUNGIEC_VAR()` / `RUNGIEC_VAR_TEMP()` を使う | なし | 前値が呼び出しごとに消え、エッジ接点がエラーにならずにレベル接点になる |
 | カンマの代わりに演算子（`CONTACT(A) and B`） | なし | 警告なしに 1 つの式にまとめられる。エッジ接点では前値が壊れる（[「カンマと `RUNG` の書き間違い」](GUIDE.md#カンマと-rung-の書き間違い)） |
-| 1 つのファイルのネットワークが多く、展開の量が jiepp の上限を超える | 前処理 | jiepp の PP64 `Maximum expansion steps exceeded`。接点 4 個（並列を含む）とコイル 1 個の `RUNG` では、jiepp 1.6.1 の既定の上限（16777216）で、ST モードは約 1600 本、LD モードは約 900 本で超える（要素の数で変わる）。ファイルを分けるか、jiepp・jiecc の `--max-expansion-steps N` で上限を上げる |
+| 1 つのファイルのネットワークが多く、展開の量が jiepp の上限を超える | 前処理 | jiepp の PP64 `Maximum expansion steps exceeded`。超える本数は、要素の数と入れ子の形で大きく変わる。jiepp 1.6.1 の既定の上限（16777216）では、`RUNG(CONTACT(A), PARALLEL(CONTACT(B), SERIES(CONTACT(C), NOT_CONTACT(D))), COIL(Y))` の形だけを並べると、ST モードは約 1600 本、LD モードは約 900 本で超える。ファイルを分けるか、jiepp・jiecc の `--max-expansion-steps N` で上限を上げる |
 
 LD モードだけのもの（[GUIDE の「LD モードの制約」](GUIDE.md#ld-モードの制約)）:
 

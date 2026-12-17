@@ -180,7 +180,7 @@ RUNG(CONTACT(Start), FB_IN(Tm, IN, PT := T#2s), CONTACT(Tm.Q), COIL(Out))
 END_MC()
 ```
 
-- DSL の外の通常の ST でタイマを呼んでもよい（`Tm(IN := Mid, PT := T#2s);`）。MC 領域の中に書いても MC の影響を受けず、毎スキャン呼ばれる。
+- DSL の外の通常の ST でタイマを呼んでもよい（`Tm(IN := Mid, PT := T#2s);`）。MC 領域の中に書いても MC の影響を受けず、毎スキャン呼ばれる。これは ST モードの場合で、LD モードではネットワークの間に ST の文を書けない（[「LD モードの制約」](#ld-モードの制約)）。
 
 ### 二重コイル
 
@@ -281,7 +281,7 @@ tools\jiecc.exe examples/self_hold.iec -I . -D RUNGIEC_LD -P -nC -t omron -o sel
 | DSL を使う POU では、`RUNGIEC_VAR*()` の前と `END_RUNGIEC()` の後に文を書かない。その文は `{ld}` の外の ST の本文になる。1 つの POU に LD と ST の本文が混ざる XML を取り込めるツールは少ない | 前処理と jiecc は検出せず、LD と ST の本文が混ざった XML を出す。lint の LN24 が指摘する（ST モードでも指摘する） |
 | `RUNGIEC_VAR_NOEDGE()` の POU（FUNCTION・METHOD）にエッジ接点と遷移コイルを置かない | ST モードは jiecc の `UNDEFINED_SYMBOL`（`f002`）。LD モードは検出せず、`edge="rising"` などの XML を出す |
 | ST モードなら jiecc がエラーにする誤り（宣言していないオペランド `CONTACT(Strat)`、POU に無いラベルへの `JMP()`、型の不一致）を残さない。同じソースを ST モードでも変換するか `jiecc --run` で実行して確認する | jiecc は `{ld}` の本文を検査しないので、LD モードではエラーにならずに XML になる。ST モードでは jiecc のエラー（POU に無いラベルは `UNDEFINED_SYMBOL`。`f023`） |
-| ネットワークとネットワークの間に利用者の ST の文（代入、FB の呼び出し、`if` など）を書かない。ST モードでは書ける（毎スキャン実行する。`t097`）。LD モードにもするソースでは、ST を `RUNG(...)` の中の `ST_EXEC(...)` に書くか、別の POU に分ける | 前処理・jiecc・lint のどれも検出しない。文が `<BodyContent xsi:type="LD">` の中に、そのまま文字として残った XML になる（終了コード 0） |
+| ネットワークとネットワークの間に利用者の ST の文（代入、FB の呼び出し、`if` など）を書かない。ST モードでは書ける（毎スキャン実行する。`t097`）。LD モードにもするソースでは、ST を `RUNG(...)` の中の `ST_EXEC(...)` に書くか（OFF の MC 領域では実行されない）、別の POU に分ける | 前処理・jiecc・lint のどれも検出しない。文が `<BodyContent xsi:type="LD">` の中に、そのまま文字として残った XML になる（終了コード 0） |
 
 LD モードには実行時のトラップが無い（作業変数が無い）。ST モードで実行時フォールトになる「要素の中の文マクロ」と「深さの超過」は、LD モードでは上の表のとおり前処理の PP91 になる。
 
