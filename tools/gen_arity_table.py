@@ -52,7 +52,7 @@ NODE_TABLE_MAX = 64
 NODE_FIRST_PREFIX = "{#define _RUNGIEC_IS_NODE_00 "
 NODE_LAST_PREFIX = "{#define _RUNGIEC_IS_NODE_%d0 " % NODE_TABLE_MAX
 # Every define of a table, in or out of its block (the count must equal the lines of the block).
-ARITY_DEFINE_RE = re.compile(r"\s*\{#define\s+_RUNGIEC_(?:SERIES|PARALLEL)_\d+\s*\(")
+ARITY_DEFINE_RE = re.compile(r"\s*\{#define\s+_RUNGIEC_(?:SERIES|PARALLEL)_\d+\b")
 NODE_DEFINE_RE = re.compile(r"\s*\{#define\s+_RUNGIEC_IS_NODE_\d+\b")
 
 LD_FILE = os.path.join(ROOT, "rungiec_ld.iec")
