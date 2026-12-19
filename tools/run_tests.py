@@ -111,7 +111,7 @@ DEFAULT_JIEPP = os.path.join(ROOT, "tools", "jiepp")
 DEFAULT_JIECC = os.path.join(ROOT, "tools", "jiecc")
 DEFAULT_JIECUNIT = os.path.join(ROOT, "vendor", "jiecunit")
 # The oldest tools the tests run with: rungiec.iec needs the && / || / ! of jiepp 1.4.0 (and Jiecc 9.4.0), and the
-# t/x tests run jiecc --run --cycle-time, which Jiecc 9.8.0 added (jiecunit v8.4.0 needs Jiecc 9.4.0). With older
+# t/x tests run jiecc --run --cycle-time, which Jiecc 9.8.0 added (jiecunit v9.0.0 needs Jiecc 9.4.0). With older
 # tools the tests would fail on their own; the runner stops at the start instead.
 MIN_JIEPP = (1, 4, 0)
 MIN_JIECC = (9, 8, 0)

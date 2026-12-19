@@ -2,9 +2,9 @@
 
 0.2.0 以降の変更を記録します。0.2.0 は最初の公開版です。
 
-## 未リリース / Unreleased
+## 0.10.1 (2026-12-19)
 
-マクロ（`rungiec.iec`、`rungiec_st.iec`、`rungiec_ld.iec`）は 0.10.0 から変わりません（`RUNGIEC_VERSION` は 1000 のまま）。全テストが通ることを、jiepp 1.6.1 を同梱する Jiecc 9.12.0 でも確認しました。
+`RUNGIEC_VERSION` は 1001 です。マクロ（`rungiec.iec`、`rungiec_st.iec`、`rungiec_ld.iec`）は、バージョンの 4 個の define のほかは 0.10.0 から変わりません。全テストが通ることを、jiepp 1.6.1 を同梱する Jiecc 9.12.0 と、jiepp 1.8.0 を同梱する Jiecc 9.14.0 でも確認しました。
 
 ### ツール / Tools
 
@@ -17,15 +17,18 @@
 ### テスト / Tests
 
 - `t030` の利用者の関数 `Add` を `AddInts` に改めました。jiecc が標準の汎用関数 `add` を定義するようになり、`jiecc --run` では標準の POU と同じ名前の POU が `DUPLICATE_SYMBOL` になるためです。
+- テストの枠組み jiecunit（git submodule の `vendor/jiecunit`）を v9.0.0 にしました。v8.4.0 のままでも、Jiecc 9.14.0 で全テストが通ります。
+- CI は、版を固定した Jiecc 9.12.0 のアーカイブ（`histories/jiecc.9.12.0.zip`・`.tgz`）を取得し、SHA-256 を確かめてから使います。
 - `f005` と `f024` のラダー図のコメントを、直後のマクロに合わせました（`f005` は並列の枝 `B`、`f024` は `RUNG` の中に書いた `LABEL(Skip)`）。Git で追跡する `f005` と `f024` の展開後の ST はコメントの分だけ変わり、`f005` の実行ログはエラーの行番号が変わりました。
 
 ### 文書 / Documentation
 
-- 確認した版に Jiecc 9.12.0 を加えました（README・AGENTS.md・`docs/DESIGN.md`）。
+- 確認した版に Jiecc 9.12.0 と、jiepp 1.8.0 を同梱する Jiecc 9.14.0 を加えました（README・AGENTS.md・`docs/DESIGN.md`）。
 - AGENTS.md の「図の書き方」に、誤りを試すテストで `RUNG` などの子に書いた `LABEL(L)` の記法 `--<L:>--` を加えました。
 - テストの番号は種類ごとの通し番号で、消したテストの番号は使い直さないことと、今の欠番を `docs/TESTING.md`・`docs/DESIGN.md`・AGENTS.md に書きました。
 - `docs/DESIGN.md` の lint の規則 LN4 の説明に、検査している `xor` を加え、LD モードでもエッジのスロットの上限 `RUNGIEC_EDGE_MAX` を検査する理由を書きました。
-- LD モードでは、ネットワークの間に書いた利用者の ST の文が、エラーにならずに LD の本文の XML に文字のまま残ることを、`docs/GUIDE.md` の「LD モードの制約」と `docs/REFERENCE.md` の「上限とエラー」に書きました。
+- LD モードでは、ネットワークの間に書いた利用者の ST の文が、Jiecc 9.12.0 まではエラーにならずに LD の本文の XML に文字のまま残り、Jiecc 9.14.0 では `INVALID_SYNTAX` で止まることを、`docs/GUIDE.md` の「LD モードの制約」と `docs/REFERENCE.md` の「上限とエラー」に書きました。
+- `docs/GUIDE.md` と `docs/REFERENCE.md` の例の利用者の関数 `Add` を `AddInts` に改めました（`t030` と同じ理由）。
 - 1 つのファイルのネットワークが多いときの jiepp の上限（PP64）と、超えるおよその本数、対処を `docs/REFERENCE.md` の「上限とエラー」に書きました。
 - `tools/ld_xml` の変換器の入力を、形式（IEC 61131-10 の LD XML。標準の形と Omron の拡張の形）で説明するようにしました。
 
