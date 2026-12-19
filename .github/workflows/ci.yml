@@ -45,7 +45,8 @@ jobs:
       PY: ${{ matrix.python }}
       EXE: ${{ matrix.exe }}
       # To update: the version here and the two hashes above
-      # (https://www.graviness.com/iec_61131-3/jiecc.<version>.<zip|tgz>.sha256).
+      # (the SHA-256 of
+      # https://www.graviness.com/iec_61131-3/histories/jiecc.<version>.<zip|tgz>).
       JIECC_VERSION: "9.12.0"
       ARCHIVE: ${{ matrix.archive }}
       SHA256: ${{ matrix.sha256 }}
@@ -66,7 +67,7 @@ jobs:
           if [ "$GITHUB_EVENT_NAME" = schedule ]; then
             name="jiecc.$ARCHIVE"
           else
-            name="jiecc.$JIECC_VERSION.$ARCHIVE"
+            name="histories/jiecc.$JIECC_VERSION.$ARCHIVE"
           fi
           echo "Downloading $name"
           curl -fsSL --retry 3 --retry-all-errors -o "$file" "https://www.graviness.com/iec_61131-3/$name"
