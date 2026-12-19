@@ -949,10 +949,10 @@ LD モードだけのもの（[GUIDE の「LD モードの制約」](GUIDE.md#ld
 | ボックスの位置指定の引数（`FB_EXEC(Tm, Start)`） | 前処理 | jiepp の PP81 `No ':=' or '=>' in the argument of a built-in macro`。1 個の引数で 4 行（`e062`）。lint の LN25 は両モードで指摘する |
 | ボックスの名前が空（`FB_EXEC(, IN := A)`）、呼び出しの引数が 33 個以上 | 前処理 | PP91 `Rungiec LD: FB_EXEC has an empty name before its call arguments` / `Rungiec LD: FB_EXEC has more than 32 call arguments`（マクロの名前が入る） |
 | 子が要素・`SERIES`・`PARALLEL` でない（裸の名前、`CONTACT(A) and B`、カンマ忘れ、要素の中の文マクロ） | 前処理 | PP91 `Rungiec LD: a child is not an element, SERIES or PARALLEL`（`e063`）。同じ行に PP52 や、`-Werror=undef` のときの PP54 も出る |
-| `-P` か `-nC` を付けずに変換する | なし | 行マーカーやコメントが `<BodyContent>` の中に残る（jiecc は `{ld}` の本文を検査しない） |
+| `-P` か `-nC` を付けずに変換する | なし | 行マーカーやコメントが `<BodyContent>` の中に残る（jiecc は `{ld}` の本文のコメントと行マーカーをそのまま通す。Jiecc 9.14.0 以降が止めるのは、XML の要素の間のコメント以外の文字） |
 | `RUNGIEC_VAR_NOEDGE()` の POU のエッジ接点・遷移コイル | なし | `edge="rising"` などの XML を出す（ST モードは `f002` のコンパイルエラー） |
 | DSL を使う POU で、`RUNGIEC_VAR*()` の前か `END_RUNGIEC()` の後に利用者の文を書く | なし | その文が `{ld}` の外の ST の本文になり、LD と ST の本文が 1 つの POU に混ざった XML を jiecc が出す。lint の LN24 は両モードで指摘する |
-| ネットワークとネットワークの間に利用者の ST の文を書く | なし | 文が `<BodyContent xsi:type="LD">` の中に、そのまま文字として残った XML を jiecc が出す（ST モードでは毎スキャン実行する。`t097`）。lint も指摘しない |
+| ネットワークとネットワークの間に利用者の ST の文を書く | jiecc（9.14.0 以降） | Jiecc 9.14.0 以降は、その文の行の `INVALID_SYNTAX` で止まり、XML を作らない。Jiecc 9.12.0 までは、文が `<BodyContent xsi:type="LD">` の中に、そのまま文字として残った XML を jiecc が出す（ST モードでは毎スキャン実行する。`t097`）。lint は指摘しない |
 
 ## IEC との差異
 
