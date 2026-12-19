@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Convert the LD bodies of an IEC 61131-10 XML file (Omron Sysmac Studio export or standard) to Rungiec fragments.
+"""Convert the LD bodies of an IEC 61131-10 XML file (standard or with the Omron extension) to Rungiec fragments.
 
 usage: python tools/xml2rungiec.py IN.xml --out DIR
 
@@ -141,6 +141,12 @@ def print_summary(report):
         bodies.setdefault(it["body"], (it["pou"], it["section"], set()))[2].add((it.get("reason") or "").split(":", 1)[0])
     for pou, section, reasons in bodies.values():
         print("  body skipped (%s): %s %s" % (to_rungiec.whole_body_reason(reasons) or "no-converted-rung", pou, section))
+    # A rung with status error is a bug of the reader; its detail is the traceback.
+    for it in report["items"]:
+        if it["status"] == "error":
+            print("  error in rung %d (evaluationOrder %s) of %s %s:" % (it["ordinal"], it["evaluationOrder"],
+                                                                         it["pou"], it["section"]))
+            print("    " + (it["detail"] or "").replace("\n", "\n    "))
     print("fragments: %d  elapsed: %ss  complete: %s" % (report.get("fragments", 0), report["elapsed_s"],
                                                       report["complete"]))
 

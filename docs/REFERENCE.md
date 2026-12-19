@@ -561,7 +561,7 @@ MC 領域が OFF のとき（`BEGIN_MC` の条件が FALSE の間、対の `END_
 | `RISE_COIL` / `FALL_COIL` | 前値を更新する。領域の境界（レールの立ち上がり・立ち下がり）のスキャンでパルスを書く |
 
 - MC は IEC 61131-3 に無い DSL の拡張。確認は `tests/t047_mc_zone.iec`、`tests/t054_fb_scan.iec`、`tests/t055_boxes_rail_off.iec`、`tests/t057_timer_in_mc_zone.iec`。
-- 領域 OFF でも実行されるもの: `*_SCAN` / `*_IN` / `*_BOX`、接点のオペランドに書いた関数の呼び出し、ネットワークの間に書いた利用者の ST の文。接点のオペランドはパワーに関係なく毎スキャン評価するので、`CONTACT(Fn(x))` や `GT_CONTACT(Calc(a), 3)` の関数は領域 OFF でも呼ばれる。副作用のある関数はオペランドに書かず、パワーで呼び分けるボックス（`FUN_EXEC` など）で呼ぶ。MC 領域の中でも、ネットワークとネットワークの間に書いた利用者の ST の文（FB の呼び出し・代入）は MC の影響を受けず、領域 OFF でも毎スキャン実行される（`tests/t097_st_exec_rail_off.iec`）。
+- 領域 OFF でも実行されるもの: `*_SCAN` / `*_IN` / `*_BOX`、接点のオペランドに書いた関数の呼び出し、ネットワークの間に書いた利用者の ST の文。接点のオペランドはパワーに関係なく毎スキャン評価するので、`CONTACT(Fn(x))` や `GT_CONTACT(Calc(a), 3)` の関数は領域 OFF でも呼ばれる。副作用のある関数はオペランドに書かず、パワーで呼び分けるボックス（`FUN_EXEC` など）で呼ぶ。MC 領域の中でも、ネットワークとネットワークの間に書いた利用者の ST の文（FB の呼び出し・代入）は MC の影響を受けず、領域 OFF でも毎スキャン実行される（`tests/t097_st_exec_rail_off.iec`）。ネットワークの間の ST の文は ST モードだけで、LD モードでは書けない（[GUIDE の「LD モードの制約」](GUIDE.md#ld-モードの制約)）。
 - `RETURN()` と `JMP()` のスキップされたネットワークのエッジ前値は更新されない。エッジ接点がスキップされると、立ち上がりを 1 スキャン遅れて見ることがある（`tests/t049_return_fb_function.iec`）。`RISE_COIL` / `FALL_COIL` が飛ばされると書き込み先の変数は前回の値のままなので、パルスが 1 スキャンより長く残ることがある（三菱の PLS を CJ で飛ばしたときと同じ。SH-081266ENG p.192）。`if` で包んだラングも同じ。
 
 Omron NJ/NX シリーズの MC / MCR 命令（NJ/NX シリーズ 命令リファレンスの MC / MCR）との比較。MC 領域が OFF のとき、次は同じ動作になる:
@@ -934,6 +934,7 @@ include の前に `{#define}` するか、`-D` で指定する。両方を同時
 | FUNCTION（`RUNGIEC_VAR_NOEDGE()`）でエッジ接点 | コンパイル | `RungiecPrev` が未定義 |
 | FUNCTION で `RUNGIEC_VAR()` / `RUNGIEC_VAR_TEMP()` を使う | なし | 前値が呼び出しごとに消え、エッジ接点がエラーにならずにレベル接点になる |
 | カンマの代わりに演算子（`CONTACT(A) and B`） | なし | 警告なしに 1 つの式にまとめられる。エッジ接点では前値が壊れる（[「カンマと `RUNG` の書き間違い」](GUIDE.md#カンマと-rung-の書き間違い)） |
+| 1 つのファイルのネットワークが多く、展開の量が jiepp の上限を超える | 前処理 | jiepp の PP64 `Maximum expansion steps exceeded`。超える本数は、要素の数と入れ子の形で大きく変わる。jiepp 1.6.1 の既定の上限（16777216）では、`RUNG(CONTACT(A), PARALLEL(CONTACT(B), SERIES(CONTACT(C), NOT_CONTACT(D))), COIL(Y))` の形だけを並べると、ST モードは約 1600 本、LD モードは約 900 本で超える。ファイルを分けるか、jiepp・jiecc の `--max-expansion-steps N` で上限を上げる |
 
 LD モードだけのもの（[GUIDE の「LD モードの制約」](GUIDE.md#ld-モードの制約)）:
 
@@ -948,9 +949,10 @@ LD モードだけのもの（[GUIDE の「LD モードの制約」](GUIDE.md#ld
 | ボックスの位置指定の引数（`FB_EXEC(Tm, Start)`） | 前処理 | jiepp の PP81 `No ':=' or '=>' in the argument of a built-in macro`。1 個の引数で 4 行（`e062`）。lint の LN25 は両モードで指摘する |
 | ボックスの名前が空（`FB_EXEC(, IN := A)`）、呼び出しの引数が 33 個以上 | 前処理 | PP91 `Rungiec LD: FB_EXEC has an empty name before its call arguments` / `Rungiec LD: FB_EXEC has more than 32 call arguments`（マクロの名前が入る） |
 | 子が要素・`SERIES`・`PARALLEL` でない（裸の名前、`CONTACT(A) and B`、カンマ忘れ、要素の中の文マクロ） | 前処理 | PP91 `Rungiec LD: a child is not an element, SERIES or PARALLEL`（`e063`）。同じ行に PP52 や、`-Werror=undef` のときの PP54 も出る |
-| `-P` か `-nC` を付けずに変換する | なし | 行マーカーやコメントが `<BodyContent>` の中に残る（jiecc は `{ld}` の本文を検査しない） |
+| `-P` か `-nC` を付けずに変換する | なし | 行マーカーやコメントが `<BodyContent>` の中に残る（jiecc は `{ld}` の本文のコメントと行マーカーをそのまま通す。Jiecc 9.14.0 以降が止めるのは、XML の要素の間のコメント以外の文字） |
 | `RUNGIEC_VAR_NOEDGE()` の POU のエッジ接点・遷移コイル | なし | `edge="rising"` などの XML を出す（ST モードは `f002` のコンパイルエラー） |
 | DSL を使う POU で、`RUNGIEC_VAR*()` の前か `END_RUNGIEC()` の後に利用者の文を書く | なし | その文が `{ld}` の外の ST の本文になり、LD と ST の本文が 1 つの POU に混ざった XML を jiecc が出す。lint の LN24 は両モードで指摘する |
+| ネットワークとネットワークの間に利用者の ST の文を書く | jiecc（9.14.0 以降） | Jiecc 9.14.0 以降は、その文の行の `INVALID_SYNTAX` で止まり、XML を作らない。Jiecc 9.12.0 までは、文が `<BodyContent xsi:type="LD">` の中に、そのまま文字として残った XML を jiecc が出す（ST モードでは毎スキャン実行する。`t097`）。lint は指摘しない |
 
 ## IEC との差異
 
@@ -967,14 +969,14 @@ LD モードだけのもの（[GUIDE の「LD モードの制約」](GUIDE.md#ld
 
 ## バージョン
 
-`rungiec.iec` は 4 個のマクロでバージョンを公開する（現在 0.10.0）。
+`rungiec.iec` は 4 個のマクロでバージョンを公開する（現在 0.10.1）。
 
 | マクロ | 値 | 内容 |
 |---|---|---|
 | `RUNGIEC_VERSION_MAJOR` | 0 | メジャー |
 | `RUNGIEC_VERSION_MINOR` | 10 | マイナー |
-| `RUNGIEC_VERSION_REVISION` | 0 | リビジョン |
-| `RUNGIEC_VERSION` | 1000 | `MAJOR * 10000 + MINOR * 100 + REVISION`（jiepp の `_JIEPP_FULL_VER` と同じ形式） |
+| `RUNGIEC_VERSION_REVISION` | 1 | リビジョン |
+| `RUNGIEC_VERSION` | 1001 | `MAJOR * 10000 + MINOR * 100 + REVISION`（jiepp の `_JIEPP_FULL_VER` と同じ形式） |
 
 利用側のファイルで `{#if}` を使い、必要なバージョンを確認できる（`tests/t051_version_macros.iec`）。
 

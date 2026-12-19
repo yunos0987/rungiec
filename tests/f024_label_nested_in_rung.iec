@@ -8,7 +8,7 @@ var
 end_var
 RUNGIEC_VAR()
 BEGIN_RUNGIEC()
-(*  |--| A |--( Y )--|   the label is deliberately written inside the RUNG  *)
+(*  |--| A |--<Skip:>--( Y )--|   the label is deliberately written inside the RUNG  *)
 RUNG(CONTACT(A), LABEL(Skip), COIL(Y))
 END_RUNGIEC()
 end_program

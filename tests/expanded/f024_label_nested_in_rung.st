@@ -65,6 +65,6 @@ var
 end_var
 var RungiecEn: bool := true; RungiecIn: bool := true; RungiecAcc: bool := true; RungiecVal: bool := true; RungiecTmp: bool; RungiecRail: bool := true; RungiecSp: dint := -1; RungiecStIn: array[1..16] of bool; RungiecStAcc: array[1..16] of bool; RungiecNode: array[0..16] of bool; RungiecI: dint; RungiecMcSt: array[1..15] of bool; RungiecPrev: array[1..64] of bool; end_var
           RungiecEn := true; RungiecIn := true; RungiecAcc := true; RungiecVal := true; RungiecTmp := false; RungiecRail := true; RungiecSp := 0;
-(*  |--| A |--( Y )--|   the label is deliberately written inside the RUNG  *)
+(*  |--| A |--<Skip:>--( Y )--|   the label is deliberately written inside the RUNG  *)
   RungiecStIn[1 - RungiecSp] := RungiecIn; RungiecEn := RungiecRail; RungiecIn := RungiecRail; RungiecSp := RungiecSp + 1; RungiecStIn[RungiecSp] := RungiecIn; RungiecStAcc[RungiecSp] := RungiecAcc; RungiecIn := RungiecEn; RungiecAcc := RungiecIn; RungiecEn := RungiecAcc;  RungiecTmp := (A); RungiecVal := RungiecEn and RungiecTmp; RungiecAcc := RungiecVal; RungiecEn := RungiecAcc;  Skip: RungiecStIn[1 - RungiecSp] := RungiecIn;; RungiecAcc := RungiecVal; RungiecEn := RungiecAcc;  Y := RungiecEn; RungiecVal := RungiecEn; RungiecAcc := RungiecVal; RungiecVal := RungiecAcc; RungiecEn := RungiecIn; RungiecIn := RungiecStIn[RungiecSp]; RungiecAcc := RungiecStAcc[RungiecSp]; RungiecSp := RungiecSp - 1;
 end_program

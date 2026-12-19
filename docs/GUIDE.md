@@ -180,7 +180,7 @@ RUNG(CONTACT(Start), FB_IN(Tm, IN, PT := T#2s), CONTACT(Tm.Q), COIL(Out))
 END_MC()
 ```
 
-- DSL の外の通常の ST でタイマを呼んでもよい（`Tm(IN := Mid, PT := T#2s);`）。MC 領域の中に書いても MC の影響を受けず、毎スキャン呼ばれる。
+- DSL の外の通常の ST でタイマを呼んでもよい（`Tm(IN := Mid, PT := T#2s);`）。MC 領域の中に書いても MC の影響を受けず、毎スキャン呼ばれる。これは ST モードの場合で、LD モードではネットワークの間に ST の文を書けない（[「LD モードの制約」](#ld-モードの制約)）。
 
 ### 二重コイル
 
@@ -273,7 +273,7 @@ tools\jiecc.exe examples/self_hold.iec -I . -D RUNGIEC_LD -P -nC -t omron -o sel
 
 | 制約 | 外れたとき |
 |---|---|
-| 関数・FB のボックスの呼び出しの引数は名前付き（`IN := Start`、`Q => Lamp`）だけ。XML の `InputVariable` / `OutputVariable` が引数の名前を持つため | 位置指定の引数（`FB_EXEC(Tm, Start)`、`FUN_EXEC_RET(R, Add, 3, 4)`）は jiepp の PP81 `No ':=' or '=>' in the argument of a built-in macro`。1 個の引数で同じ行が 4 行出る（`e062`）。ST モードでは通るが、lint の LN25 が指摘する |
+| 関数・FB のボックスの呼び出しの引数は名前付き（`IN := Start`、`Q => Lamp`）だけ。XML の `InputVariable` / `OutputVariable` が引数の名前を持つため | 位置指定の引数（`FB_EXEC(Tm, Start)`、`FUN_EXEC_RET(R, AddInts, 3, 4)`）は jiepp の PP81 `No ':=' or '=>' in the argument of a built-in macro`。1 個の引数で同じ行が 4 行出る（`e062`）。ST モードでは通るが、lint の LN25 が指摘する |
 | ボックスの名前（インスタンス名、`FBT_*` の型名、関数名、`*_IN` の `pin`、`*_BOX` の `in_pin` と `out_pin`、`FUN_EXEC_RET` / `FUN_ENO_RET` の `dst`）を空にしない。呼び出しの引数は 32 個まで | PP91 `Rungiec LD: FB_EXEC has an empty name before its call arguments`（マクロの名前が入る）/ `Rungiec LD: FB_EXEC has more than 32 call arguments`。ST モードの `FB_EXEC()` は前処理を通る |
 | 子は要素・`SERIES`・`PARALLEL` の呼び出しだけ | 裸の名前（`RUNG(A, COIL(Y))`）、`CONTACT(A) and B` や `CONTACT(A) or B` のような要素の後ろに続く式（`e066`）、カンマ忘れ（`CONTACT(A) CONTACT(B)`）、要素の中に書いた `RUNG` などの文マクロは PP91 `Rungiec LD: a child is not an element, SERIES or PARALLEL`（`e063`）。同じ行に PP52 や、`-Werror=undef` のときの PP54 も出る。ST モードでは、裸の名前は jiecc の構文エラー、演算子はエラーにならずに通り（lint の LN14 が検出する）、要素の中の文マクロは実行時フォールトになる |
 | 入れ子の深さは `RUNGIEC_NEST_MAX` 以下（既定 16）。LD モードでは `RUNGIEC_NEST_MAX` も 16 以下にする（生成した表の深さが 16 まで） | 深さの超過は PP91 `Rungiec LD: nesting exceeds 16`（`RUNGIEC_NEST_MAX` の値が入る。`e060`）。`RUNGIEC_NEST_MAX` が 17 以上なら PP91 `Rungiec LD: nest limit 17 exceeds 16, the depth of the generated LD tables`（`e064`）。ST モードの深さの超過は実行時フォールト（`f001`） |
@@ -281,6 +281,7 @@ tools\jiecc.exe examples/self_hold.iec -I . -D RUNGIEC_LD -P -nC -t omron -o sel
 | DSL を使う POU では、`RUNGIEC_VAR*()` の前と `END_RUNGIEC()` の後に文を書かない。その文は `{ld}` の外の ST の本文になる。1 つの POU に LD と ST の本文が混ざる XML を取り込めるツールは少ない | 前処理と jiecc は検出せず、LD と ST の本文が混ざった XML を出す。lint の LN24 が指摘する（ST モードでも指摘する） |
 | `RUNGIEC_VAR_NOEDGE()` の POU（FUNCTION・METHOD）にエッジ接点と遷移コイルを置かない | ST モードは jiecc の `UNDEFINED_SYMBOL`（`f002`）。LD モードは検出せず、`edge="rising"` などの XML を出す |
 | ST モードなら jiecc がエラーにする誤り（宣言していないオペランド `CONTACT(Strat)`、POU に無いラベルへの `JMP()`、型の不一致）を残さない。同じソースを ST モードでも変換するか `jiecc --run` で実行して確認する | jiecc は `{ld}` の本文を検査しないので、LD モードではエラーにならずに XML になる。ST モードでは jiecc のエラー（POU に無いラベルは `UNDEFINED_SYMBOL`。`f023`） |
+| ネットワークとネットワークの間に利用者の ST の文（代入、FB の呼び出し、`if` など）を書かない。ST モードでは書ける（毎スキャン実行する。`t097`）。LD モードにもするソースでは、ST を `RUNG(...)` の中の `ST_EXEC(...)` に書くか（OFF の MC 領域では、ST モードなら実行されない。LD モードでは各社のツールの扱い）、別の POU に分ける | Jiecc 9.14.0 以降は、jiecc がその文の行の `INVALID_SYNTAX`（`... stands between the XML elements of the LD body ...`）で止まり、XML を作らない。Jiecc 9.12.0 までは、前処理・jiecc・lint のどれも検出せず、文が `<BodyContent xsi:type="LD">` の中に、そのまま文字として残った XML になる（終了コード 0） |
 
 LD モードには実行時のトラップが無い（作業変数が無い）。ST モードで実行時フォールトになる「要素の中の文マクロ」と「深さの超過」は、LD モードでは上の表のとおり前処理の PP91 になる。
 

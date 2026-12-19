@@ -111,7 +111,7 @@ DEFAULT_JIEPP = os.path.join(ROOT, "tools", "jiepp")
 DEFAULT_JIECC = os.path.join(ROOT, "tools", "jiecc")
 DEFAULT_JIECUNIT = os.path.join(ROOT, "vendor", "jiecunit")
 # The oldest tools the tests run with: rungiec.iec needs the && / || / ! of jiepp 1.4.0 (and Jiecc 9.4.0), and the
-# t/x tests run jiecc --run --cycle-time, which Jiecc 9.8.0 added (jiecunit v8.4.0 needs Jiecc 9.4.0). With older
+# t/x tests run jiecc --run --cycle-time, which Jiecc 9.8.0 added (jiecunit v9.0.0 needs Jiecc 9.4.0). With older
 # tools the tests would fail on their own; the runner stops at the start instead.
 MIN_JIEPP = (1, 4, 0)
 MIN_JIECC = (9, 8, 0)
@@ -234,6 +234,10 @@ def tool_version(exe, name):
     return tuple(int(g) for g in m.groups()) if m else None
 
 
+# The kinds of '(* @expect <kind> ... *)': pass (t/x), pp-error (e), run-error (f), residual (r).
+EXPECT_KINDS = ("pass", "pp-error", "run-error", "residual")
+
+
 def parse_header(text):
     expect = re.search(r"\(\*\s*@expect\s+(\S+)(?:[ \t]+(.*?))?\s*\*\)", text)
     cycles = re.search(r"\(\*\s*@cycles\s+(\d+)\s*\*\)", text)
@@ -343,6 +347,8 @@ def run_one(path, name, jiepp, jiecc, out_dir, example=False, jiecunit=None, exa
     kind, pattern, cycles = parse_header(header_text)
     if kind is None:
         return "missing @expect header"
+    if kind not in EXPECT_KINDS:
+        return "unknown @expect kind: %s (expected one of %s)" % (kind, ", ".join(EXPECT_KINDS))
     if example and kind != "pass":
         return "an example check must be '@expect pass'"
     if (jiecunit is not None) != (kind == "pass"):
@@ -415,8 +421,6 @@ def run_one(path, name, jiepp, jiecc, out_dir, example=False, jiecunit=None, exa
         if not re.search(pattern, text):
             return "run output does not match /%s/" % pattern
         return None
-    if kind != "pass":
-        return "unknown @expect kind: %s" % kind
     # jiecunit appends the elapsed time to some lines ('[     OK ] t001 (0us)'; jiecunit v8.0.0 prints '(n/a)' on
     # targets without a clock, such as jiecc --run); drop it before comparing.
     lines = [re.sub(r" \((?:\d+(?:\.\d+)?\s*[a-z]+|n/a)\)$", "", ln.rstrip()) for ln in text.split("\n")]
@@ -675,7 +679,7 @@ def convert_examples(jiecc, jiepp, examples_dir, tmp, out_dir, predef):
         # LD XML: the per-file checks of the jobs, then the expected file and the body of omron.
         ld_failed = 0
         for stem in stems:
-            reason, omron_body = results[(stem, LD_EXPECTED_TARGET, "ld")]
+            omron_body = results[(stem, LD_EXPECTED_TARGET, "ld")][1]
             for target in XML_TARGETS:
                 reason, body = results[(stem, target, "ld")]
                 if reason is None and target == LD_EXPECTED_TARGET:
@@ -684,7 +688,10 @@ def convert_examples(jiecc, jiepp, examples_dir, tmp, out_dir, predef):
                     reason = "the LD body differs from the body of -t %s %s" % (
                         LD_EXPECTED_TARGET, first_difference(body, omron_body))
                 elif reason is None and omron_body is None:
-                    reason = "the LD body is not compared because the -t %s conversion failed" % LD_EXPECTED_TARGET
+                    # The failure of -t omron is counted once, on its own line; the other targets are not failed
+                    # for it.
+                    print("NOT COMPARED examples/%s.iec -t %s (LD): the -t %s conversion failed" % (
+                        stem, target, LD_EXPECTED_TARGET))
                 if reason is not None:
                     ld_failed += 1
                     print("FAIL examples/%s.iec -t %s (LD): %s" % (stem, target, reason))
@@ -701,28 +708,29 @@ def convert_examples(jiecc, jiepp, examples_dir, tmp, out_dir, predef):
             print("XSD NOT RUN (%s): the LD XML is not checked against the XSD" % xsd_reason)
 
         # Round trip of the omron LD XML. xml2rungiec runs here one example at a time; the jiepp runs go to the pool.
-        rt_failed = rt_skipped = 0
+        rt_failed = rt_skipped = rt_not_run = 0
         rt_jobs = []
         for stem in stems:
             work = os.path.join(tmp, "roundtrip", stem)
             os.makedirs(work, exist_ok=True)
-            reason = None
             if results[(stem, LD_EXPECTED_TARGET, "ld")][0] is not None:
-                reason = "the -t %s LD conversion failed" % LD_EXPECTED_TARGET
-            else:
-                frag, partial = roundtrip_fragment(ld_xml(stem, LD_EXPECTED_TARGET), work)
-                if stem in LD_ROUNDTRIP_SKIP:
-                    if frag is not None:
-                        reason = "xml2rungiec converts it fully; remove it from LD_ROUNDTRIP_SKIP"
-                    else:
-                        rt_skipped += 1
-                        continue
-                elif frag is None:
-                    reason = ("xml2rungiec does not convert it fully (%s); list it in LD_ROUNDTRIP_SKIP with the "
-                              "reason or fix the conversion" % partial)
-                else:
-                    rt_jobs.append((stem, frag, work))
+                # Already counted as the failure of -t omron (LD XML above).
+                rt_not_run += 1
+                print("NOT RUN examples/%s.iec (LD ROUNDTRIP): the -t %s LD conversion failed" % (
+                    stem, LD_EXPECTED_TARGET))
+                continue
+            frag, partial = roundtrip_fragment(ld_xml(stem, LD_EXPECTED_TARGET), work)
+            if stem in LD_ROUNDTRIP_SKIP:
+                if frag is None:
+                    rt_skipped += 1
                     continue
+                reason = "xml2rungiec converts it fully; remove it from LD_ROUNDTRIP_SKIP"
+            elif frag is None:
+                reason = ("xml2rungiec does not convert it fully (%s); list it in LD_ROUNDTRIP_SKIP with the "
+                          "reason or fix the conversion" % partial)
+            else:
+                rt_jobs.append((stem, frag, work))
+                continue
             rt_failed += 1
             print("FAIL examples/%s.iec (LD ROUNDTRIP): %s" % (stem, reason))
         for (stem, _, _), reason in zip(rt_jobs, pool.map(
@@ -731,8 +739,9 @@ def convert_examples(jiecc, jiepp, examples_dir, tmp, out_dir, predef):
                 rt_failed += 1
                 print("FAIL examples/%s.iec (LD ROUNDTRIP): %s" % (stem, reason))
         failed += rt_failed
-        print("LD ROUNDTRIP: %d of %d examples passed, %d in LD_ROUNDTRIP_SKIP" % (
-            len(stems) - rt_skipped - rt_failed, len(stems) - rt_skipped, rt_skipped))
+        print("LD ROUNDTRIP: %d of %d examples passed, %d in LD_ROUNDTRIP_SKIP%s" % (
+            len(stems) - rt_skipped - rt_not_run - rt_failed, len(stems) - rt_skipped, rt_skipped,
+            ", %d not run" % rt_not_run if rt_not_run else ""))
     return failed
 
 

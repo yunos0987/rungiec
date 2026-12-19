@@ -6,8 +6,8 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
-  # jiecc and jiepp on the homepage are updated independently of this repository,
-  # so the tests also run weekly against the latest published tools.
+  # The other runs use a fixed version of jiecc and jiepp (JIECC_VERSION below). The
+  # weekly run uses the latest published one, to notice a change that breaks the tests.
   schedule:
     - cron: "17 3 * * 1"
 
@@ -29,11 +29,13 @@ jobs:
       matrix:
         include:
           - os: ubuntu-latest
-            archive: jiecc.tgz
+            archive: tgz
+            sha256: 748c503c37bf0f905a34957f50f099a5f752b50862ddda18ee251f1fe596264a
             exe: ""
             python: python3
           - os: windows-latest
-            archive: jiecc.zip
+            archive: zip
+            sha256: c96a4c6b8cb90ddfc83cdf1d091ec80bb1c58190ddb02b3e17dfebf4e904d2db
             exe: ".exe"
             python: python
     defaults:
@@ -42,7 +44,12 @@ jobs:
     env:
       PY: ${{ matrix.python }}
       EXE: ${{ matrix.exe }}
+      # To update: the version here and the two hashes above
+      # (the SHA-256 of
+      # https://www.graviness.com/iec_61131-3/histories/jiecc.<version>.<zip|tgz>).
+      JIECC_VERSION: "9.12.0"
       ARCHIVE: ${{ matrix.archive }}
+      SHA256: ${{ matrix.sha256 }}
       PYTHONUTF8: "1"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -56,16 +63,30 @@ jobs:
         run: |
           dist="$RUNNER_TEMP/jiecc-dist"
           mkdir -p "$dist/x"
-          curl -fsSL --retry 3 --retry-all-errors -o "$dist/$ARCHIVE" "https://www.graviness.com/iec_61131-3/$ARCHIVE"
+          file="$dist/jiecc.$ARCHIVE"
+          if [ "$GITHUB_EVENT_NAME" = schedule ]; then
+            name="jiecc.$ARCHIVE"
+          else
+            name="histories/jiecc.$JIECC_VERSION.$ARCHIVE"
+          fi
+          echo "Downloading $name"
+          curl -fsSL --retry 3 --retry-all-errors -o "$file" "https://www.graviness.com/iec_61131-3/$name"
+          if [ "$GITHUB_EVENT_NAME" != schedule ]; then
+            actual="$("$PY" -c 'import hashlib, sys; print(hashlib.sha256(sys.stdin.buffer.read()).hexdigest(), end="")' < "$file")"
+            if [ "$actual" != "$SHA256" ]; then
+              echo "::error::$name has the SHA-256 $actual, expected $SHA256"
+              exit 1
+            fi
+          fi
           case "$ARCHIVE" in
-            *.zip) "$PY" -m zipfile -e "$dist/$ARCHIVE" "$dist/x" ;;
-            *.tgz) tar -xzf "$dist/$ARCHIVE" -C "$dist/x" ;;
+            zip) "$PY" -m zipfile -e "$file" "$dist/x" ;;
+            tgz) tar -xzf "$file" -C "$dist/x" ;;
           esac
           cp "$dist/x/jiecc$EXE" "$dist/x/jiepp$EXE" tools/
           chmod +x "tools/jiecc$EXE" "tools/jiepp$EXE"
 
-      # The homepage serves the latest tools. This repository is tested with Jiecc 9.x and
-      # jiepp 1.x, so a new major version fails here instead of in the tests.
+      # This repository is tested with Jiecc 9.x and jiepp 1.x, so a new major version
+      # fails here (in the weekly run) instead of in the tests.
       - name: Tool versions
         run: |
           "$PY" --version
