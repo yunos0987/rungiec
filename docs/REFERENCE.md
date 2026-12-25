@@ -430,8 +430,8 @@ flowchart TD
 ```
 (*  |--|P Sensor |--|/Full |--[[ ST: Count := Count + 1; ]]--|  *)
 RUNG(RISE_CONTACT(Sensor), NOT_CONTACT(Full), ST_EXEC(Count := Count + 1;))
-(*  |--| En |--[[ ST: Over := Pos > Lim; ]]--| Over |--( Y )--|  *)
-RUNG(CONTACT(En), ST_EXEC(Over := Pos > Lim;), CONTACT(Over), COIL(Y))
+(*  |--| X |--[[ ST: Over := Pos > Lim; ]]--| Over |--( Y )--|  *)
+RUNG(CONTACT(X), ST_EXEC(Over := Pos > Lim;), CONTACT(Over), COIL(Y))
 ```
 
 - `RUNG` / `SERIES` / `PARALLEL` / `WIRE` / `BEGIN_MC` の子のどこにでも置ける。
