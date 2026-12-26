@@ -30,12 +30,12 @@ jobs:
         include:
           - os: ubuntu-latest
             archive: tgz
-            sha256: 1edac9dfb1745f38704a7b6ecb1382969f78ed4213a418f7a93be832be0944bf
+            sha256: 8b9f19a653cc8e605506c1764dd7ad7b8280ab1303b938ebe18941f28f63a9c8
             exe: ""
             python: python3
           - os: windows-latest
             archive: zip
-            sha256: 3903813decf52611e74068f3c93b4144cb51ffdcdb8fc6e2dbe66ca9e71d4d2e
+            sha256: 3a3d3cfcc3c39203c5a468a034a4de4d0bd683359e5f9c03fc6a45bfab08030a
             exe: ".exe"
             python: python
     defaults:
@@ -47,7 +47,7 @@ jobs:
       # To update: the version here and the two hashes above
       # (the SHA-256 of
       # https://www.graviness.com/iec_61131-3/histories/jiecc.<version>.<zip|tgz>).
-      JIECC_VERSION: "9.14.0"
+      JIECC_VERSION: "9.16.0"
       ARCHIVE: ${{ matrix.archive }}
       SHA256: ${{ matrix.sha256 }}
       PYTHONUTF8: "1"

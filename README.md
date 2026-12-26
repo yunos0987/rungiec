@@ -8,7 +8,7 @@ IEC 61131-3 のラダー図 (LD) を ST 言語に展開する DSL。同じソー
 
 Rungiec lets you write IEC 61131-3 ladder diagrams (LD) as text with jiepp macros and expands them to plain IEC 61131-3 Structured Text (ST).
 The same source can also be written out as the IEC 61131-10 LD XML of the ladder (the LD mode).
-Rungiec is checked only with jiepp 1.4.0, 1.6.0, 1.6.1 and 1.8.0, and Jiecc 9.4.0, 9.8.0, 9.10.0, 9.12.0 and 9.14.0 (the expanded ST is run with `jiecc --run`); both modes need jiepp 1.4.0 and Jiecc 9.4.0 or later (an older jiepp stops at the conditions of `rungiec.iec` with preprocessing errors). The tests of this repository need Jiecc 9.8.0 or later.
+Rungiec is checked only with jiepp 1.4.0, 1.6.0, 1.6.1, 1.8.0 and 1.10.0, and Jiecc 9.4.0, 9.8.0, 9.10.0, 9.12.0, 9.14.0 and 9.16.0 (the expanded ST is run with `jiecc --run`); both modes need jiepp 1.4.0 and Jiecc 9.4.0 or later (an older jiepp stops at the conditions of `rungiec.iec` with preprocessing errors). The tests of this repository need Jiecc 9.8.0 or later.
 The documents are written in Japanese.
 
 ## 目次
@@ -27,7 +27,7 @@ The documents are written in Japanese.
 
 ラダー図 (LD) を、IEC 61131-3 のソースの中にテキスト（jiepp マクロ）で書けるようにする DSL。ラダーがテキストになるので、ST のソースと同じように差分を取り、レビューし、Git で版を管理できる。jiepp で展開すると通常の ST になる。
 
-ST モード（下の「2 つのモード」）の動作を確認しているのは jiepp 1.4.0・1.6.0・1.6.1・1.8.0 と、Jiecc 9.4.0・Jiecc 9.8.0・Jiecc 9.10.0・Jiecc 9.12.0・Jiecc 9.14.0 だけ（jiepp で展開した ST を Jiecc 9.8.0・9.10.0・9.12.0・9.14.0 のインタプリタ `jiecc --run` で実行して全テストで確認し、例題は jiecc で XML に変換できることも確認する。Jiecc 9.4.0 では、誤りを試すテストと例題の XML への変換を確認した。タイマのテストに使う `--cycle-time` が Jiecc 9.8.0 からなので、Jiecc 9.4.0 では動作のテストを実行できない）。展開後の ST の文は POU の本体に直接並ぶ（`{st}` / `{end}` で囲まない。Jiecc 9.4.0・9.8.0・9.10.0・9.12.0・9.14.0 はこの形を読む）。ほかのツールや処理系で展開後の ST を使えるかは確認していない。各社のツールに取り込むときは、jiecc で IEC 61131-10 XML に変換できる（jiecc は必須ではない。例題 `automatic_door` の LD モードの XML を 1 つのツールで読み込めることを確認した。ほかの例題とツールは確認していない）。jiepp と jiecc は下の「この README に出てくるツール」で説明する。
+ST モード（下の「2 つのモード」）の動作を確認しているのは jiepp 1.4.0・1.6.0・1.6.1・1.8.0・1.10.0 と、Jiecc 9.4.0・Jiecc 9.8.0・Jiecc 9.10.0・Jiecc 9.12.0・Jiecc 9.14.0・Jiecc 9.16.0 だけ（jiepp で展開した ST を Jiecc 9.8.0・9.10.0・9.12.0・9.14.0・9.16.0 のインタプリタ `jiecc --run` で実行して全テストで確認し、例題は jiecc で XML に変換できることも確認する。Jiecc 9.4.0 では、誤りを試すテストと例題の XML への変換を確認した。タイマのテストに使う `--cycle-time` が Jiecc 9.8.0 からなので、Jiecc 9.4.0 では動作のテストを実行できない）。展開後の ST の文は POU の本体に直接並ぶ（`{st}` / `{end}` で囲まない。Jiecc 9.4.0・9.8.0・9.10.0・9.12.0・9.14.0・9.16.0 はこの形を読む）。ほかのツールや処理系で展開後の ST を使えるかは確認していない。各社のツールに取り込むときは、jiecc で IEC 61131-10 XML に変換できる（jiecc は必須ではない。例題 `automatic_door` の LD モードの XML を 1 つのツールで読み込めることを確認した。ほかの例題とツールは確認していない）。jiepp と jiecc は下の「この README に出てくるツール」で説明する。
 
 - ネットワーク (`RUNG`)・直列 (`SERIES`)・並列 (`PARALLEL`)・各種接点・コイル・関数/FB 呼び出し・インライン ST (`ST_EXEC`)・実行制御 (`BEGIN_MC(条件...)` / `END_MC()` / `RETURN()` / `JMP()` / `LABEL()`) をマクロで書く
 - 直並列で書けない回路（ブリッジ回路など）は、節点と配線で書く一般形のネットワーク（`BEGIN_NET` / `WIRE` / `END_NET`）で書く
@@ -96,7 +96,7 @@ Rungiec を使うのに必要なのは jiepp だけ（入手は下の「ツー�
 | ツール | 用途 | 版とパス |
 |---|---|---|
 | jiepp | 展開（必須） | jiepp 1.4.0。Windows は `tools/jiepp.exe`、Linux は `tools/jiepp`（`__has_builtin` と `-Werror=undef` と `__nosplit` のある版。どちらのモードにもこの版が必要） |
-| jiecc | テストの実行、XML への変換 | Jiecc 9.4.0 以上（9.4.0・9.8.0・9.10.0・9.12.0・9.14.0 で確認）。このリポジトリのテストの実行には Jiecc 9.8.0 以上。Windows は `tools/jiecc.exe`、Linux は `tools/jiecc` |
+| jiecc | テストの実行、XML への変換 | Jiecc 9.4.0 以上（9.4.0・9.8.0・9.10.0・9.12.0・9.14.0・9.16.0 で確認）。このリポジトリのテストの実行には Jiecc 9.8.0 以上。Windows は `tools/jiecc.exe`、Linux は `tools/jiecc` |
 | Python | テストランナー、lint、表の生成（`tools/*.py`） | 3.7 以上（標準ライブラリのみ。XSD の検査にだけ lxml が使え、無ければその検査を飛ばす） |
 | IEC 61131-10 の XSD | テストの XSD の検査（任意） | `tools/IEC61131_10_Ed1_0.xsd`（PLCopen の配布物。Git では追跡しない。入手は下の「ツールの入手」） |
 
