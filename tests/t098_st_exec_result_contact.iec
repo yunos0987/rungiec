@@ -6,9 +6,9 @@
 DEFINE_CONFIGURATION(_JIEC_TESTNAMES_LIST_(t098_st_exec_result_contact))
 TEST_M(t098_st_exec_result_contact)
 var
-    En, Over, Y, Z: bool;
+    X, Over, Y, Z: bool;
     Pos, Lim: dint;
-    InEn: array[1..6] of bool := [true, true, false, true, true, false];
+    InX: array[1..6] of bool := [true, true, false, true, true, false];
     InPos: array[1..6] of dint := [3, 7, 8, 2, 9, 6];
     ExpOver: array[1..6] of bool := [false, true, true, false, true, true];
     ExpY: array[1..6] of bool := [false, true, false, false, true, false];
@@ -17,10 +17,10 @@ end_var
 RUNGIEC_VAR()
 BEGIN_RUNGIEC()
 T_BEGIN()
-En := InEn[Cyc]; Pos := InPos[Cyc]; Lim := 5;
-(*  |--| En |--[[ ST: Over := Pos > Lim; ]]--| Over |--( Y )--|  *)
-RUNG(CONTACT(En), ST_EXEC(Over := Pos > Lim;), CONTACT(Over), COIL(Y))
-(*  |--| Over |--( Z )--|   reads the held value when En is OFF  *)
+X := InX[Cyc]; Pos := InPos[Cyc]; Lim := 5;
+(*  |--| X |--[[ ST: Over := Pos > Lim; ]]--| Over |--( Y )--|  *)
+RUNG(CONTACT(X), ST_EXEC(Over := Pos > Lim;), CONTACT(Over), COIL(Y))
+(*  |--| Over |--( Z )--|   reads the held value when X is OFF  *)
 RUNG(CONTACT(Over), COIL(Z))
 EXPECT_TRUE(Over = ExpOver[Cyc], 'result_assigned_when_powered');
 EXPECT_TRUE(Y = ExpY[Cyc], 'contact_reads_result_same_scan');

@@ -430,8 +430,8 @@ flowchart TD
 ```
 (*  |--|P Sensor |--|/Full |--[[ ST: Count := Count + 1; ]]--|  *)
 RUNG(RISE_CONTACT(Sensor), NOT_CONTACT(Full), ST_EXEC(Count := Count + 1;))
-(*  |--| En |--[[ ST: Over := Pos > Lim; ]]--| Over |--( Y )--|  *)
-RUNG(CONTACT(En), ST_EXEC(Over := Pos > Lim;), CONTACT(Over), COIL(Y))
+(*  |--| X |--[[ ST: Over := Pos > Lim; ]]--| Over |--( Y )--|  *)
+RUNG(CONTACT(X), ST_EXEC(Over := Pos > Lim;), CONTACT(Over), COIL(Y))
 ```
 
 - `RUNG` / `SERIES` / `PARALLEL` / `WIRE` / `BEGIN_MC` の子のどこにでも置ける。
@@ -969,14 +969,14 @@ LD モードだけのもの（[GUIDE の「LD モードの制約」](GUIDE.md#ld
 
 ## バージョン
 
-`rungiec.iec` は 4 個のマクロでバージョンを公開する（現在 0.10.1）。
+`rungiec.iec` は 4 個のマクロでバージョンを公開する（現在 0.10.2）。
 
 | マクロ | 値 | 内容 |
 |---|---|---|
 | `RUNGIEC_VERSION_MAJOR` | 0 | メジャー |
 | `RUNGIEC_VERSION_MINOR` | 10 | マイナー |
-| `RUNGIEC_VERSION_REVISION` | 1 | リビジョン |
-| `RUNGIEC_VERSION` | 1001 | `MAJOR * 10000 + MINOR * 100 + REVISION`（jiepp の `_JIEPP_FULL_VER` と同じ形式） |
+| `RUNGIEC_VERSION_REVISION` | 2 | リビジョン |
+| `RUNGIEC_VERSION` | 1002 | `MAJOR * 10000 + MINOR * 100 + REVISION`（jiepp の `_JIEPP_FULL_VER` と同じ形式） |
 
 利用側のファイルで `{#if}` を使い、必要なバージョンを確認できる（`tests/t051_version_macros.iec`）。
 

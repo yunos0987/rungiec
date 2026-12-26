@@ -2,6 +2,22 @@
 
 0.2.0 以降の変更を記録します。0.2.0 は最初の公開版です。
 
+## 0.10.2 (2026-12-26)
+
+`RUNGIEC_VERSION` は 1002 です。マクロ（`rungiec.iec`、`rungiec_st.iec`、`rungiec_ld.iec`）は、バージョンの 4 個の define のほかは 0.10.1 から変わりません。全テストが通ることを、jiepp 1.8.0 を同梱する Jiecc 9.14.0 と、jiepp 1.10.0 を同梱する Jiecc 9.16.0 で確認しました。
+
+**Jiecc 9.16.0 に移る前に**: ラダーのプログラムで `en` / `eno`（大文字小文字は区別しません）という名前の変数を宣言している場合は、名前を変えてください。Jiecc 9.16.0 は、`en` / `eno` を POU の EN 入力と ENO 出力の名前としてだけ受け付けるので、ほかの用途の変数はエラーになります。
+
+### テスト / Tests
+
+- `t098` の BOOL の変数 `En` を `X` に改めました（上の理由）。
+- CI が取得する Jiecc の版を 9.16.0 にしました。
+
+### 文書 / Documentation
+
+- 確認した版に、jiepp 1.10.0 を同梱する Jiecc 9.16.0 を加えました（README・AGENTS.md・`docs/DESIGN.md`）。
+- `docs/REFERENCE.md` の `ST_EXEC` の例の変数 `En` を `X` に改めました。
+
 ## 0.10.1 (2026-12-19)
 
 `RUNGIEC_VERSION` は 1001 です。マクロ（`rungiec.iec`、`rungiec_st.iec`、`rungiec_ld.iec`）は、バージョンの 4 個の define のほかは 0.10.0 から変わりません。全テストが通ることを、jiepp 1.6.1 を同梱する Jiecc 9.12.0 と、jiepp 1.8.0 を同梱する Jiecc 9.14.0 でも確認しました。
